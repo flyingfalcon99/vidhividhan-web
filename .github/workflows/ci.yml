@@ -1,0 +1,50 @@
+name: CI — Quality & Build Check
+
+on:
+  pull_request:
+    branches: [staging, main]
+  push:
+    branches: [staging, main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Typecheck, Lint, Test & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: TypeScript typecheck
+        run: pnpm typecheck
+
+      - name: ESLint check
+        run: pnpm lint
+
+      - name: Run unit tests
+        run: pnpm test
+
+      - name: Next.js production build check
+        env:
+          NEXT_PUBLIC_APP_URL: https://staging.vidhividhan.com
+          BETTER_AUTH_SECRET: ci-build-placeholder-secret-at-least-32-chars
+          BETTER_AUTH_URL: https://staging.vidhividhan.com
+        run: pnpm build

@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, Cambria, "Times New Roman", serif;
+
+  /* Vidhividhan Sacred Modern Palette */
+  --color-canvas: #faf8f5;
+  --color-surface: #ffffff;
+  --color-sand: #f4efe8;
+  --color-sand-border: #e5dfd5;
+  --color-ink: #181c2e;
+  --color-ink-muted: #4b5268;
+  --color-saffron: #b85314;
+  --color-saffron-hover: #9a430e;
+  --color-saffron-soft: #fff2e6;
+  --color-gold: #d97706;
+  --color-teal-trust: #0f766e;
+  --color-teal-soft: #ecfdf5;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+  }
+}

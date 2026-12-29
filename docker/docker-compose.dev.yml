@@ -1,0 +1,20 @@
+# Optional local development services (use if you prefer local DB/Redis over Neon + Upstash)
+services:
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: vidhividhan_dev
+      POSTGRES_USER: vidhividhan
+      POSTGRES_PASSWORD: devpassword
+    volumes:
+      - pg_dev_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  pg_dev_data:

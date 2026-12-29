@@ -1,0 +1,14 @@
+# Keep local secrets, build artifacts, and host dependencies out of Docker image
+.git
+.gitignore
+.next
+node_modules
+.env
+.env.local
+.env.*.local
+.env.prod
+coverage
+*.log
+.DS_Store
+Thumbs.db
+README.md
