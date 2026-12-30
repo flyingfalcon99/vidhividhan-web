@@ -15,9 +15,7 @@ export function BaseEmailLayout({ preview, children }: BaseEmailLayoutProps) {
         <Container style={styles.container}>
           <Section style={styles.header}>
             <Text style={styles.brand}>VIDHIVIDHAN</Text>
-            <Text style={styles.tagline}>
-              Authentic Vedic Rituals · Astrology · Sacred Essentials
-            </Text>
+            <Text style={styles.tagline}>Your Faith. Our Responsibility.</Text>
           </Section>
 
           <Section style={styles.content}>{children}</Section>
@@ -38,21 +36,21 @@ export function BaseEmailLayout({ preview, children }: BaseEmailLayoutProps) {
 
 const styles = {
   body: {
-    backgroundColor: "#faf8f5",
+    backgroundColor: "#fdf8f0",
     fontFamily:
       "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
     padding: "24px 0",
   },
   container: {
-    backgroundColor: "#ffffff",
-    border: "1px solid #e5dfd5",
+    backgroundColor: "#fffdf9",
+    border: "1px solid #e8d8c3",
     borderRadius: "12px",
     margin: "0 auto",
     maxWidth: "560px",
     overflow: "hidden",
   },
   header: {
-    backgroundColor: "#181c2e",
+    backgroundColor: "#4a1c12",
     padding: "24px 28px",
   },
   brand: {
@@ -63,7 +61,7 @@ const styles = {
     margin: "0",
   },
   tagline: {
-    color: "#f3a65d",
+    color: "#f5c27b",
     fontSize: "12px",
     margin: "4px 0 0",
   },
@@ -71,15 +69,15 @@ const styles = {
     padding: "28px",
   },
   hr: {
-    borderColor: "#e5dfd5",
+    borderColor: "#e8d8c3",
     margin: "0",
   },
   footer: {
     padding: "16px 28px",
-    backgroundColor: "#faf8f5",
+    backgroundColor: "#fdf8f0",
   },
   footerText: {
-    color: "#6e758d",
+    color: "#6f4a3d",
     fontSize: "12px",
     lineHeight: "18px",
     margin: "0",

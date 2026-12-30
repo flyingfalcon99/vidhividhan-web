@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Heart, Receipt, ShieldAlert } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -5,6 +6,7 @@ import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { Navbar } from "@/components/shared/navbar";
 import { Footer } from "@/components/shared/footer";
+import { BRAND_ASSETS } from "@/lib/brand-assets";
 import { ADMIN_PANEL_ROLES, hasRequiredRole, requireAuth } from "@/modules/auth/rbac";
 import { formatCurrencyMinorUnits, getCatalogItemHref } from "@/modules/catalog/catalog.types";
 import { listUserWishlist } from "@/modules/cart/wishlist.service";
@@ -56,26 +58,54 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-sand-border pb-6">
-          <div>
-            <Badge variant="trust" className="mb-2">
-              Role: {role}
-            </Badge>
-            <h1 className="font-serif text-3xl font-bold text-ink">Namaste, {session.user.name}</h1>
-            <p className="mt-1 text-sm text-ink-muted">{session.user.email}</p>
+        {/* My Vidhividhan Editorial Header Banner */}
+        <section className="relative overflow-hidden rounded-2xl border border-sand-border bg-surface shadow-xs">
+          <div className="pointer-events-none absolute inset-0">
+            <Image
+              src={BRAND_ASSETS.myVidhividhanBanner}
+              alt=""
+              fill
+              sizes="(max-width: 1024px) 100vw, 1024px"
+              className="object-cover object-right opacity-90"
+              priority
+            />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  "linear-gradient(90deg, rgba(253,248,240,0.97) 0%, rgba(253,248,240,0.92) 48%, rgba(253,248,240,0.28) 78%, rgba(253,248,240,0.08) 100%)",
+              }}
+            />
           </div>
-          <div className="flex items-center gap-3">
-            {canAccessAdmin && (
-              <Link
-                href="/admin"
-                className="rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white hover:bg-ink/90"
-              >
-                Open Admin Ops
-              </Link>
-            )}
-            <SignOutButton />
+
+          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 py-8 sm:px-8 sm:py-10">
+            <div className="max-w-xl">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <Badge variant="saffron">My Vidhividhan</Badge>
+                <Badge variant="trust">Role: {role}</Badge>
+              </div>
+              <h1 className="font-serif text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+                Namaste, {session.user.name}
+              </h1>
+              <p className="mt-1.5 text-sm text-ink-muted">
+                Your personal spiritual dashboard — bookings, consultations, orders &amp; family
+                profiles.
+              </p>
+              <p className="mt-1 text-xs font-medium text-ink-muted/80">{session.user.email}</p>
+            </div>
+            <div className="flex items-center gap-3">
+              {canAccessAdmin && (
+                <Link
+                  href="/admin"
+                  className="rounded-lg bg-ink px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-ink/90"
+                >
+                  Open Admin Ops
+                </Link>
+              )}
+              <SignOutButton />
+            </div>
           </div>
-        </div>
+        </section>
 
         {/* Live Orders & Saved Wishlist */}
         <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -172,18 +202,40 @@ export default async function AccountPage({ searchParams }: AccountPageProps) {
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Card>
-            <CardTitle>Sankalp &amp; Muhurat Calendar (Phase 3)</CardTitle>
-            <CardDescription className="mt-2">
-              Scheduled rituals, Sankalp Gotra confirmations, and livestream links will appear here
-              in Phase 3.
-            </CardDescription>
+          <Card className="flex items-center gap-4">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-sand-border bg-canvas">
+              <Image
+                src={BRAND_ASSETS.diyaMarigoldAccent}
+                alt="Sacred Diya & Marigolds"
+                fill
+                sizes="64px"
+                className="object-cover"
+              />
+            </div>
+            <div>
+              <CardTitle>Sankalp &amp; Muhurat Calendar (Phase 3)</CardTitle>
+              <CardDescription className="mt-1">
+                Scheduled rituals, Sankalp Gotra confirmations, and livestream links will appear
+                here in Phase 3.
+              </CardDescription>
+            </div>
           </Card>
-          <Card>
-            <CardTitle>Family &amp; Gotra Profiles (Phase 4)</CardTitle>
-            <CardDescription className="mt-2">
-              Save family names, Gotra, and Nakshatra details for one-click repeat ritual bookings.
-            </CardDescription>
+          <Card className="flex items-center gap-4">
+            <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-sand-border bg-canvas">
+              <Image
+                src={BRAND_ASSETS.prasadamGiftAccent}
+                alt="Sacred Prasadam Delivery"
+                fill
+                sizes="64px"
+                className="object-cover"
+              />
+            </div>
+            <div>
+              <CardTitle>Family Profiles &amp; Prasadam (Phase 4)</CardTitle>
+              <CardDescription className="mt-1">
+                Save family Gotra, Nakshatra, Prasadam delivery addresses, and life event reminders.
+              </CardDescription>
+            </div>
           </Card>
         </div>
       </main>

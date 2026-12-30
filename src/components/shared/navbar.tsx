@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Flame, Search, User } from "lucide-react";
+import { Search, User } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { CartButton } from "@/components/cart/cart-button";
+import { BrandLogo } from "@/components/shared/brand-logo";
 import { CurrencySwitcher } from "@/components/shared/currency-switcher";
 import { getServerSession } from "@/modules/auth/rbac";
 
@@ -20,18 +21,8 @@ export async function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-sand-border bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-saffron text-white shadow-xs">
-            <Flame className="h-5 w-5" />
-          </span>
-          <div className="leading-tight">
-            <span className="block font-serif text-lg font-bold tracking-tight text-ink">
-              Vidhividhan
-            </span>
-            <span className="block text-[10px] font-semibold uppercase tracking-widest text-saffron">
-              Vedic Rituals &amp; Guidance
-            </span>
-          </div>
+        <Link href="/" className="flex shrink-0 items-center">
+          <BrandLogo layout="horizontal" tone="dark" />
         </Link>
 
         <nav

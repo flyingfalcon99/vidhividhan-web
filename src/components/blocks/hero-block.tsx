@@ -6,8 +6,8 @@ import type { HeroBlockData } from "@/modules/cms/cms.types";
 
 export function HeroBlock({ data }: { data: HeroBlockData }) {
   return (
-    <section className="relative overflow-hidden border-b border-sand-border bg-gradient-to-br from-[#161b2e] via-[#242140] to-[#4a2511] text-white">
-      <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-gold/20 blur-3xl" />
+    <section className="relative overflow-hidden border-b border-sand-border bg-gradient-to-br from-[#3d140c] via-[#541d11] to-[#7c2f14] text-white">
+      <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-gold/25 blur-3xl" />
       <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
         <Badge variant="saffron" className="mb-6 border-gold/40 bg-gold/15 text-amber-200">
           <Sparkles className="h-3.5 w-3.5" />
@@ -18,7 +18,7 @@ export function HeroBlock({ data }: { data: HeroBlockData }) {
           {data.heading}
         </h1>
 
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+        <p className="mt-5 max-w-2xl text-base leading-relaxed text-amber-50/85 sm:text-lg">
           {data.subheading}
         </p>
 

@@ -4,17 +4,17 @@
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-playfair), Georgia, Cambria, "Times New Roman", serif;
 
-  /* Vidhividhan Sacred Modern Palette */
-  --color-canvas: #faf8f5;
-  --color-surface: #ffffff;
-  --color-sand: #f4efe8;
-  --color-sand-border: #e5dfd5;
-  --color-ink: #181c2e;
-  --color-ink-muted: #4b5268;
-  --color-saffron: #b85314;
-  --color-saffron-hover: #9a430e;
-  --color-saffron-soft: #fff2e6;
-  --color-gold: #d97706;
+  /* Vidhividhan Warm Temple Devotional Palette */
+  --color-canvas: #fdf8f0;
+  --color-surface: #fffdf9;
+  --color-sand: #f6ecdc;
+  --color-sand-border: #e8d8c3;
+  --color-ink: #4a1c12;
+  --color-ink-muted: #6f4a3d;
+  --color-saffron: #c25114;
+  --color-saffron-hover: #a03f0d;
+  --color-saffron-soft: #fef2e2;
+  --color-gold: #c98a1c;
   --color-teal-trust: #0f766e;
   --color-teal-soft: #ecfdf5;
 }

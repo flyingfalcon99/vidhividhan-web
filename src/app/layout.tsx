@@ -23,6 +23,10 @@ export const metadata: Metadata = {
   },
   description:
     "Book authentic Vedic pujas, homams, anushthans, astrology consultations, Vastu guidance, and sacred pooja samagri performed by verified pandits worldwide.",
+  icons: {
+    icon: "/brand/vv-favicon-512.png",
+    apple: "/brand/vv-favicon-512.png",
+  },
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
 };
 

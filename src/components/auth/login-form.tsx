@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { KeyRound, Mail } from "lucide-react";
+import { Eye, EyeOff, KeyRound, Mail } from "lucide-react";
 import { authClient } from "@/modules/auth/auth-client";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
@@ -17,6 +16,7 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
   const [mode, setMode] = React.useState<"otp" | "password">("otp");
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
+  const [showPassword, setShowPassword] = React.useState(false);
   const [otp, setOtp] = React.useState("");
   const [otpSent, setOtpSent] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
@@ -241,27 +241,31 @@ export function LoginForm({ googleEnabled }: LoginFormProps) {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="pw-input">Password</Label>
-            <Input
-              id="pw-input"
-              type="password"
-              required
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
+            <div className="relative">
+              <Input
+                id="pw-input"
+                type={showPassword ? "text" : "password"}
+                required
+                placeholder="••••••••"
+                className="pr-10"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-ink-muted hover:text-ink cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
           <Button type="submit" className="w-full" disabled={loading}>
             {loading ? "Signing in..." : "Sign In"}
           </Button>
         </form>
       )}
-
-      <p className="text-center text-xs text-ink-muted">
-        New to Vidhividhan?{" "}
-        <Link href="/register" className="font-semibold text-saffron hover:underline">
-          Create an account
-        </Link>
-      </p>
     </div>
   );
 }
