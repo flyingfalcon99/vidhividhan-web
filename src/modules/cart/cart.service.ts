@@ -10,6 +10,8 @@ import {
   formatCurrencyMinorUnits,
   resolveDisplayPrice,
 } from "@/modules/catalog/catalog.types";
+import { assertAstrologyReportPurchasable } from "@/modules/astrology/astrology-report.service";
+import { isSinglePersonSankalpItem } from "@/modules/booking/ritual-rules";
 import { unscaleFxRate } from "@/modules/currency/currency.types";
 import type { AppliedCouponSummary, CartLineItemDto, CartSummaryDto } from "./cart.types";
 import { evaluateCouponDiscount, findCouponByCode } from "./coupon.service";
@@ -421,6 +423,7 @@ export async function addCartItem(
     itemId: string;
     variantId: string;
     quantity: number;
+    itemMeta?: Record<string, unknown> | null;
   }
 ): Promise<{ cart: CartSummaryDto; sessionToken: string | null }> {
   if (!getEnv().DATABASE_URL) {
@@ -434,6 +437,9 @@ export async function addCartItem(
     .select({
       variantId: catalogVariant.id,
       itemId: catalogVariant.itemId,
+      slug: catalogItem.slug,
+      archetype: catalogItem.archetype,
+      archetypeMeta: catalogItem.archetypeMeta,
       stockQty: catalogVariant.stockQty,
       variantActive: catalogVariant.active,
       itemPublished: catalogItem.published,
@@ -446,6 +452,13 @@ export async function addCartItem(
   if (!variantRow || !variantRow.variantActive || !variantRow.itemPublished) {
     throw new CartError("Selected offering or package is no longer available.", 404);
   }
+
+  // Commercial readiness guard: block draft/unapproved ASTROLOGY_REPORT items from cart
+  assertAstrologyReportPurchasable({
+    archetype: variantRow.archetype,
+    published: variantRow.itemPublished,
+    archetypeMeta: variantRow.archetypeMeta,
+  });
 
   if (variantRow.stockQty !== null && variantRow.stockQty <= 0) {
     throw new CartError("This item is currently out of stock.", 400);
@@ -461,36 +474,65 @@ export async function addCartItem(
     throw new CartError("Unable to initialize shopping cart.", 500);
   }
 
-  const [existingLine] = await db
-    .select()
-    .from(cartItem)
-    .where(and(eq(cartItem.cartId, cartRow.id), eq(cartItem.variantId, params.variantId)))
-    .limit(1);
+  const isSingleSankalp = isSinglePersonSankalpItem({
+    slug: variantRow.slug,
+    archetypeMeta: variantRow.archetypeMeta,
+  });
 
-  const desiredQty = (existingLine?.quantity ?? 0) + params.quantity;
-  const maxAllowed =
-    variantRow.stockQty !== null
-      ? Math.min(MAX_CART_ITEM_QUANTITY, variantRow.stockQty)
-      : MAX_CART_ITEM_QUANTITY;
-
-  const clampedQty = Math.min(maxAllowed, Math.max(1, desiredQty));
   const now = new Date();
 
-  if (existingLine) {
+  if (isSingleSankalp) {
+    // Legacy Mahalakshmi Snippet #39 guardrail: deduplicate same Pooja item while preserving other cart items
     await db
-      .update(cartItem)
-      .set({ quantity: clampedQty, updatedAt: now })
-      .where(eq(cartItem.id, existingLine.id));
-  } else {
+      .delete(cartItem)
+      .where(and(eq(cartItem.cartId, cartRow.id), eq(cartItem.itemId, params.itemId)));
+
     await db.insert(cartItem).values({
       id: crypto.randomUUID(),
       cartId: cartRow.id,
       itemId: params.itemId,
       variantId: params.variantId,
-      quantity: clampedQty,
+      quantity: 1,
+      itemMeta: params.itemMeta ?? null,
       createdAt: now,
       updatedAt: now,
     });
+  } else {
+    const [existingLine] = await db
+      .select()
+      .from(cartItem)
+      .where(and(eq(cartItem.cartId, cartRow.id), eq(cartItem.variantId, params.variantId)))
+      .limit(1);
+
+    const desiredQty = (existingLine?.quantity ?? 0) + params.quantity;
+    const maxAllowed =
+      variantRow.stockQty !== null
+        ? Math.min(MAX_CART_ITEM_QUANTITY, variantRow.stockQty)
+        : MAX_CART_ITEM_QUANTITY;
+
+    const clampedQty = Math.min(maxAllowed, Math.max(1, desiredQty));
+
+    if (existingLine) {
+      await db
+        .update(cartItem)
+        .set({
+          quantity: clampedQty,
+          ...(params.itemMeta !== undefined ? { itemMeta: params.itemMeta } : {}),
+          updatedAt: now,
+        })
+        .where(eq(cartItem.id, existingLine.id));
+    } else {
+      await db.insert(cartItem).values({
+        id: crypto.randomUUID(),
+        cartId: cartRow.id,
+        itemId: params.itemId,
+        variantId: params.variantId,
+        quantity: clampedQty,
+        itemMeta: params.itemMeta ?? null,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
   }
 
   await db.update(cart).set({ updatedAt: now }).where(eq(cart.id, cartRow.id));

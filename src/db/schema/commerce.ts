@@ -110,6 +110,7 @@ export const cartItem = commerceSchema.table(
       .notNull()
       .references(() => catalogVariant.id, { onDelete: "cascade" }),
     quantity: integer("quantity").notNull().default(1),
+    itemMeta: jsonb("item_meta").$type<Record<string, unknown> | null>(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
     updatedAt: timestamp("updated_at").notNull().defaultNow(),
   },
@@ -159,6 +160,16 @@ export const order = commerceSchema.table(
     taxBreakdown: jsonb("tax_breakdown").$type<TaxBreakdown>().notNull(),
     couponCode: text("coupon_code"),
     shippingAddress: jsonb("shipping_address").$type<AddressSnapshot | null>(),
+    prasadamAddress: jsonb("prasadam_address").$type<AddressSnapshot | null>(),
+    billingProfileId: text("billing_profile_id"),
+    buyerGstin: text("buyer_gstin"),
+    buyerLegalName: text("buyer_legal_name"),
+    buyerRegisteredAddress: jsonb("buyer_registered_address").$type<{
+      line1: string;
+      line2?: string;
+      city: string;
+      postalCode: string;
+    } | null>(),
     billingStateCode: text("billing_state_code"),
     requiresShipping: boolean("requires_shipping").notNull().default(false),
     status: text("status").$type<OrderStatus>().notNull().default("PENDING_PAYMENT"),
@@ -198,6 +209,7 @@ export const orderItem = commerceSchema.table(
     quantity: integer("quantity").notNull(),
     lineTotalMinor: integer("line_total_minor").notNull(),
     taxMinor: integer("tax_minor").notNull().default(0),
+    itemMeta: jsonb("item_meta").$type<Record<string, unknown> | null>(),
   },
   (table) => [index("idx_order_item_order").on(table.orderId)]
 );

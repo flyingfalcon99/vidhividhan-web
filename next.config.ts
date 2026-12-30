@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
       ? "standalone"
       : undefined,
 
-  serverExternalPackages: ["pg", "ioredis"],
+  serverExternalPackages: ["pg", "ioredis", "@react-pdf/renderer"],
 
   images: {
     formats: ["image/avif", "image/webp"],

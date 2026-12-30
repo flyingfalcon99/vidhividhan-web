@@ -8,6 +8,9 @@ import type {
 import type { CatalogArchetype } from "@/db/schema/catalog";
 import type { SupportedCurrency } from "@/lib/utils";
 
+import { INDIAN_GSTIN_REGEX, registeredAddressSchema } from "@/modules/invoicing/invoicing.types";
+import type { RegisteredAddressSnapshot } from "@/db/schema/invoicing";
+
 export const INDIAN_STATES: ReadonlyArray<{ code: string; name: string }> = [
   { code: "DL", name: "Delhi" },
   { code: "HR", name: "Haryana" },
@@ -46,7 +49,19 @@ export const createCheckoutSchema = z.object({
   customerEmail: z.string().trim().email(),
   customerPhone: z.string().trim().min(7).max(24).optional(),
   billingStateCode: z.string().trim().min(2).max(16).optional(),
+  billingProfileId: z.string().trim().min(1).optional(),
+  buyerGstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .refine((v) => v === "" || INDIAN_GSTIN_REGEX.test(v), {
+      message: "Enter a valid 15-character Indian GSTIN.",
+    })
+    .optional(),
+  buyerLegalName: z.string().trim().max(160).optional(),
+  buyerRegisteredAddress: registeredAddressSchema.optional(),
   shippingAddress: addressSchema.optional(),
+  prasadamAddress: addressSchema.optional(),
 });
 
 export type CreateCheckoutInput = z.infer<typeof createCheckoutSchema>;
@@ -91,6 +106,11 @@ export interface OrderDetailDto {
   taxBreakdown: TaxBreakdown;
   couponCode: string | null;
   shippingAddress: AddressSnapshot | null;
+  prasadamAddress?: AddressSnapshot | null;
+  billingProfileId?: string | null;
+  buyerGstin?: string | null;
+  buyerLegalName?: string | null;
+  buyerRegisteredAddress?: RegisteredAddressSnapshot | null;
   billingStateCode: string | null;
   requiresShipping: boolean;
   status: OrderStatus;

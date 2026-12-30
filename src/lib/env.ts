@@ -37,6 +37,23 @@ const serverEnvSchema = z.object({
   RAZORPAY_WEBHOOK_SECRET: z.string().optional().default(""),
   NEXT_PUBLIC_RAZORPAY_KEY_ID: z.string().optional().default(""),
   SELLER_STATE_CODE: z.preprocess(emptyToUndefined, z.string().default("HR")),
+  SELLER_GSTIN: z.preprocess(emptyToUndefined, z.string().default("06AAECE1234F1Z5")),
+  SELLER_LEGAL_NAME: z.preprocess(
+    emptyToUndefined,
+    z.string().default("Evexta Innovations Pvt. Ltd. (Vidhividhan)")
+  ),
+  SELLER_ADDRESS: z.preprocess(
+    emptyToUndefined,
+    z.string().default("Gurugram, Haryana 122002, India")
+  ),
+  PROKERALA_CLIENT_ID: z.string().optional().default(""),
+  PROKERALA_CLIENT_SECRET: z.string().optional().default(""),
+  PROKERALA_MODE: z.preprocess(
+    emptyToUndefined,
+    z.enum(["sandbox", "production"]).default("sandbox")
+  ),
+  MSG91_AUTH_KEY: z.string().optional().default(""),
+  MSG91_TEMPLATE_ID: z.string().optional().default(""),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

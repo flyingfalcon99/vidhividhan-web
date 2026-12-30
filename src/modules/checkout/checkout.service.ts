@@ -21,6 +21,12 @@ import type {
   OrderDetailDto,
   OrderItemDto,
 } from "@/modules/checkout/checkout.types";
+import {
+  assertAstrologyReportPurchasable,
+  provisionEntitlementsForOrder,
+} from "@/modules/astrology/astrology-report.service";
+import { materializeBookingsForOrder } from "@/modules/booking/booking.service";
+import { issueInvoiceForOrder } from "@/modules/invoicing/invoicing.service";
 import { calculateOrderTaxAndTotals, calculateShippingMinor } from "@/modules/checkout/tax.service";
 import { scaleFxRate, unscaleFxRate } from "@/modules/currency/currency.types";
 
@@ -252,6 +258,11 @@ function mapOrderToDto(
     taxBreakdown: row.taxBreakdown,
     couponCode: row.couponCode,
     shippingAddress: row.shippingAddress,
+    prasadamAddress: row.prasadamAddress,
+    billingProfileId: row.billingProfileId,
+    buyerGstin: row.buyerGstin,
+    buyerLegalName: row.buyerLegalName,
+    buyerRegisteredAddress: row.buyerRegisteredAddress,
     billingStateCode: row.billingStateCode,
     requiresShipping: row.requiresShipping,
     status: row.status,
@@ -325,8 +336,11 @@ export async function createOrderFromCart(
     .select({
       cartItemId: cartItem.id,
       quantity: cartItem.quantity,
+      itemMeta: cartItem.itemMeta,
       itemId: catalogItem.id,
       archetype: catalogItem.archetype,
+      archetypeMeta: catalogItem.archetypeMeta,
+      published: catalogItem.published,
       title: catalogItem.title,
       hsnSacCode: catalogItem.hsnSacCode,
       gstRateBps: catalogItem.gstRateBps,
@@ -344,6 +358,14 @@ export async function createOrderFromCart(
 
   if (cartLines.length === 0) {
     throw new CheckoutError("Your cart is empty.", 400, "EMPTY_CART");
+  }
+
+  for (const line of cartLines) {
+    assertAstrologyReportPurchasable({
+      archetype: line.archetype,
+      published: line.published,
+      archetypeMeta: line.archetypeMeta,
+    });
   }
 
   const requiresShipping = cartLines.some((line) => line.archetype === "PHYSICAL_PRODUCT");
@@ -450,6 +472,11 @@ export async function createOrderFromCart(
     taxBreakdown: taxTotals.taxBreakdown,
     couponCode: appliedCouponCode,
     shippingAddress: input.shippingAddress ?? null,
+    prasadamAddress: input.prasadamAddress ?? null,
+    billingProfileId: input.billingProfileId ?? null,
+    buyerGstin: input.buyerGstin?.trim() ? input.buyerGstin.trim().toUpperCase() : null,
+    buyerLegalName: input.buyerLegalName?.trim() || null,
+    buyerRegisteredAddress: input.buyerRegisteredAddress ?? null,
     billingStateCode: buyerStateCode,
     requiresShipping,
     status: "PENDING_PAYMENT",
@@ -476,6 +503,7 @@ export async function createOrderFromCart(
     quantity: line.quantity,
     lineTotalMinor: line.lineTotalMinor,
     taxMinor: lineTaxByVariantId.get(line.variantId) ?? 0,
+    itemMeta: line.itemMeta ?? null,
   }));
 
   const [createdOrder, createdItems] = await db.transaction(async (tx) => {
@@ -512,6 +540,29 @@ export async function createOrderFromCart(
     order: orderDto,
     paymentPayload,
   };
+}
+
+/**
+ * Phase 3 post-payment orchestration: idempotently issues GST/USD PDF invoice,
+ * materializes ritual/consultation bookings, and provisions astrology report entitlements.
+ * Runs non-fatally so payment capture confirmation is never blocked by transient email/PDF errors.
+ */
+async function runPostPaymentOrchestration(orderId: string): Promise<void> {
+  const results = await Promise.allSettled([
+    issueInvoiceForOrder(orderId),
+    materializeBookingsForOrder(orderId),
+    provisionEntitlementsForOrder(orderId),
+  ]);
+
+  const labels = ["invoicing", "bookings", "astrology-entitlements"];
+  results.forEach((res, idx) => {
+    if (res.status === "rejected") {
+      console.error(
+        `[PostPayment:${labels[idx]}] Failed for order ${orderId}:`,
+        res.reason instanceof Error ? res.reason.message : res.reason
+      );
+    }
+  });
 }
 
 /**
@@ -608,6 +659,8 @@ export async function verifyAndCaptureOrder(
     userId: existingOrder.userId,
     sessionToken,
   });
+
+  await runPostPaymentOrchestration(orderId);
 
   const updated = await getOrderById(orderId);
   if (!updated) {
@@ -802,8 +855,11 @@ export async function handleRazorpayWebhook(
     };
   }
 
-  if (eventType === "payment.captured" && matchedOrder?.userId) {
-    await clearCartsForCheckout({ userId: matchedOrder.userId });
+  if (eventType === "payment.captured" && matchedOrder) {
+    if (matchedOrder.userId) {
+      await clearCartsForCheckout({ userId: matchedOrder.userId });
+    }
+    await runPostPaymentOrchestration(matchedOrder.id);
   }
 
   return {

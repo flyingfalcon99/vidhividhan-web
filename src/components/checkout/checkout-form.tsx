@@ -3,8 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, CreditCard, Loader2, Lock, ShieldCheck, Truck } from "lucide-react";
+import { CheckCircle2, CreditCard, Gift, Loader2, Lock, ShieldCheck, Truck } from "lucide-react";
 import { useCart } from "@/components/cart/cart-provider";
+import {
+  BillingProfileSelector,
+  createEmptyB2BBillingSelection,
+  isB2BBillingSelectionValid,
+  type B2BBillingSelection,
+} from "@/components/invoicing/billing-profile-selector";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -60,6 +66,16 @@ export function CheckoutForm({
   const [postalCode, setPostalCode] = React.useState("");
   const [countryCode, setCountryCode] = React.useState("IN");
 
+  // Phase 3: B2B GST Billing Profile & optional separate Prasadam Delivery Address for Pujas
+  const [b2bBilling, setB2bBilling] = React.useState<B2BBillingSelection>(() =>
+    createEmptyB2BBillingSelection("DL")
+  );
+  const [wantsPrasadam, setWantsPrasadam] = React.useState(false);
+  const [prasadamLine1, setPrasadamLine1] = React.useState("");
+  const [prasadamCity, setPrasadamCity] = React.useState("");
+  const [prasadamStateCode, setPrasadamStateCode] = React.useState("DL");
+  const [prasadamPostalCode, setPrasadamPostalCode] = React.useState("");
+
   const [submitting, setSubmitting] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -98,6 +114,9 @@ export function CheckoutForm({
     currency: cart.currency,
   });
 
+  const hasPujaItems = cart.items.some((i) => i.archetype === "PUJA_RITUAL");
+  const activeBillingState = b2bBilling.enabled ? b2bBilling.stateCode : billingStateCode;
+
   const totals = calculateOrderTaxAndTotals({
     lines: cart.items.map((i) => ({
       id: i.id,
@@ -108,7 +127,7 @@ export function CheckoutForm({
     shippingMinor,
     currency: cart.currency,
     sellerStateCode,
-    buyerStateCode: cart.currency === "INR" ? billingStateCode : null,
+    buyerStateCode: cart.currency === "INR" ? activeBillingState : null,
   });
 
   const fmt = (minor: number) => formatCurrencyMinorUnits(minor, cart.currency);
@@ -142,6 +161,13 @@ export function CheckoutForm({
     e.preventDefault();
     if (submitting || !cart) return;
 
+    if (cart.currency === "INR" && b2bBilling.enabled && !isB2BBillingSelectionValid(b2bBilling)) {
+      setError(
+        "Please complete all required B2B GST billing fields (Legal Name, valid GSTIN & Address)."
+      );
+      return;
+    }
+
     setError(null);
     setSubmitting(true);
 
@@ -150,7 +176,15 @@ export function CheckoutForm({
         customerName,
         customerEmail,
         customerPhone: customerPhone.trim() || undefined,
-        billingStateCode: cart.currency === "INR" ? billingStateCode : undefined,
+        billingStateCode: cart.currency === "INR" ? activeBillingState : undefined,
+        ...(cart.currency === "INR" && b2bBilling.enabled
+          ? {
+              billingProfileId: b2bBilling.billingProfileId,
+              buyerGstin: b2bBilling.buyerGstin.trim() || undefined,
+              buyerLegalName: b2bBilling.buyerLegalName.trim() || undefined,
+              buyerRegisteredAddress: b2bBilling.buyerRegisteredAddress,
+            }
+          : {}),
         shippingAddress: cart.requiresShipping
           ? {
               fullName: customerName,
@@ -158,11 +192,23 @@ export function CheckoutForm({
               line1,
               line2: line2.trim() || undefined,
               city,
-              stateCode: cart.currency === "INR" ? billingStateCode : "INTL",
+              stateCode: cart.currency === "INR" ? activeBillingState : "INTL",
               postalCode,
               countryCode,
             }
           : undefined,
+        prasadamAddress:
+          hasPujaItems && wantsPrasadam && prasadamLine1.trim()
+            ? {
+                fullName: customerName,
+                phone: customerPhone || "9999999999",
+                line1: prasadamLine1.trim(),
+                city: prasadamCity.trim() || "New Delhi",
+                stateCode: prasadamStateCode,
+                postalCode: prasadamPostalCode.trim() || "110001",
+                countryCode: "IN",
+              }
+            : undefined,
       };
 
       const res = await fetch("/api/checkout", {
@@ -399,6 +445,83 @@ export function CheckoutForm({
                 />
               </div>
             </div>
+          </Card>
+        ) : null}
+
+        {cart.currency === "INR" ? (
+          <BillingProfileSelector value={b2bBilling} onChange={setB2bBilling} />
+        ) : null}
+
+        {hasPujaItems ? (
+          <Card className="p-6">
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={wantsPrasadam}
+                onChange={(e) => setWantsPrasadam(e.target.checked)}
+                className="mt-1 h-4 w-4 accent-saffron"
+              />
+              <div>
+                <span className="flex items-center gap-1.5 font-serif text-base font-bold text-ink">
+                  <Gift className="h-4 w-4 text-saffron" />
+                  Add Separate Prasadam Delivery Address (Optional)
+                </span>
+                <p className="mt-0.5 text-xs text-ink-muted">
+                  Receive blessed temple Prasadam after your Puja — independent from your billing or
+                  Samagri shipping address.
+                </p>
+              </div>
+            </label>
+
+            {wantsPrasadam ? (
+              <div className="mt-4 grid grid-cols-1 gap-4 border-t border-sand-border pt-4 sm:grid-cols-2">
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="prasadam-line1">Prasadam Delivery Address</Label>
+                  <Input
+                    id="prasadam-line1"
+                    required
+                    value={prasadamLine1}
+                    onChange={(e) => setPrasadamLine1(e.target.value)}
+                    placeholder="House / Flat No., Street, Locality"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="prasadam-city">City</Label>
+                  <Input
+                    id="prasadam-city"
+                    required
+                    value={prasadamCity}
+                    onChange={(e) => setPrasadamCity(e.target.value)}
+                    placeholder="Varanasi"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="prasadam-zip">PIN Code</Label>
+                  <Input
+                    id="prasadam-zip"
+                    required
+                    value={prasadamPostalCode}
+                    onChange={(e) => setPrasadamPostalCode(e.target.value)}
+                    placeholder="221001"
+                  />
+                </div>
+                <div className="space-y-1.5 sm:col-span-2">
+                  <Label htmlFor="prasadam-state">State</Label>
+                  <select
+                    id="prasadam-state"
+                    value={prasadamStateCode}
+                    onChange={(e) => setPrasadamStateCode(e.target.value)}
+                    className="flex h-10 w-full rounded-lg border border-sand-border bg-surface px-3.5 text-sm text-ink focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/30"
+                  >
+                    {INDIAN_STATES.map((st) => (
+                      <option key={st.code} value={st.code}>
+                        {st.name} ({st.code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ) : null}
           </Card>
         ) : null}
       </div>

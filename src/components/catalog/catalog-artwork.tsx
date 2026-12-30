@@ -55,6 +55,14 @@ const ARCHETYPE_THEMES: Record<
     emblemIconClass: "text-amber-100",
     pillClass: "border-amber-100/25 bg-black/25 text-amber-100",
   },
+  ASTROLOGY_REPORT: {
+    gradient: "from-[#2c1220] via-[#4c1d2e] to-[#8c4314]",
+    orbPrimary: "bg-amber-400/30",
+    orbSecondary: "bg-saffron/25",
+    emblemBg: "border-amber-300/35 bg-amber-400/15",
+    emblemIconClass: "text-amber-200",
+    pillClass: "border-amber-200/25 bg-black/25 text-amber-100",
+  },
 };
 
 export function CatalogArtwork({
@@ -120,7 +128,7 @@ export function CatalogArtwork({
           >
             {archetype === "PUJA_RITUAL" ? (
               <Flame className={cn("h-7 w-7", theme.emblemIconClass)} />
-            ) : archetype === "CONSULTATION" ? (
+            ) : archetype === "CONSULTATION" || archetype === "ASTROLOGY_REPORT" ? (
               <div className="relative flex items-center justify-center">
                 <Compass className={cn("h-7 w-7", theme.emblemIconClass)} />
                 <Sparkles className="absolute -top-2.5 -right-2.5 h-3.5 w-3.5 text-amber-300" />

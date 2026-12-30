@@ -1,4 +1,9 @@
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getEnv, isR2Configured } from "@/lib/env";
 
@@ -15,6 +20,11 @@ export interface StorageProvider {
     contentType: string;
     expiresInSeconds?: number;
   }): Promise<PresignedUploadResult>;
+  createPresignedDownloadUrl(params: {
+    key: string;
+    expiresInSeconds?: number;
+    downloadFilename?: string;
+  }): Promise<{ downloadUrl: string; expiresInSeconds: number }>;
   uploadBuffer(params: {
     key: string;
     body: Buffer | Uint8Array;
@@ -82,6 +92,32 @@ class CloudflareR2Provider implements StorageProvider {
       publicUrl: this.getPublicUrl(key),
       expiresInSeconds,
     };
+  }
+
+  async createPresignedDownloadUrl(params: {
+    key: string;
+    expiresInSeconds?: number;
+    downloadFilename?: string;
+  }): Promise<{ downloadUrl: string; expiresInSeconds: number }> {
+    const expiresInSeconds = params.expiresInSeconds ?? 300;
+    const key = params.key.replace(/^\/+/, "");
+    const safeFilename = params.downloadFilename
+      ? params.downloadFilename.replace(/[^a-zA-Z0-9._-]/g, "_")
+      : undefined;
+
+    const command = new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+      ...(safeFilename
+        ? { ResponseContentDisposition: `attachment; filename="${safeFilename}"` }
+        : {}),
+    });
+
+    const downloadUrl = await getSignedUrl(this.client, command, {
+      expiresIn: expiresInSeconds,
+    });
+
+    return { downloadUrl, expiresInSeconds };
   }
 
   async uploadBuffer(params: {

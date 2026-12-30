@@ -46,6 +46,8 @@ function getSectionLabel(archetype: CatalogItemDetail["archetype"]): string {
       return "Consultations";
     case "PHYSICAL_PRODUCT":
       return "Samagri Shop";
+    case "ASTROLOGY_REPORT":
+      return "Astrology Reports";
   }
 }
 

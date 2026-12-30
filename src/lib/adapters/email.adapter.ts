@@ -2,6 +2,12 @@ import type * as React from "react";
 import { Resend, type CreateEmailOptions } from "resend";
 import { getEnv } from "@/lib/env";
 
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer | string;
+  contentType?: string;
+}
+
 export interface SendEmailInput {
   to: string | string[];
   subject: string;
@@ -9,6 +15,7 @@ export interface SendEmailInput {
   html?: string;
   text?: string;
   replyTo?: string;
+  attachments?: EmailAttachment[];
   idempotencyKey?: string;
 }
 
@@ -47,6 +54,15 @@ class ResendEmailProvider implements EmailProvider {
       to: input.to,
       subject: input.subject,
       replyTo: input.replyTo,
+      ...(input.attachments && input.attachments.length > 0
+        ? {
+            attachments: input.attachments.map((att) => ({
+              filename: att.filename,
+              content: att.content,
+              contentType: att.contentType,
+            })),
+          }
+        : {}),
     };
 
     let payload: CreateEmailOptions;

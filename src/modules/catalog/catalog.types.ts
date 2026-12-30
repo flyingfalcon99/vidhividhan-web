@@ -206,6 +206,8 @@ export function getArchetypeRouteBase(archetype: CatalogArchetype): string {
       return "/consultations";
     case "PHYSICAL_PRODUCT":
       return "/shop";
+    case "ASTROLOGY_REPORT":
+      return "/astrology/reports";
   }
 }
 
@@ -221,6 +223,8 @@ export function getArchetypeLabel(archetype: CatalogArchetype): string {
       return "Consultation";
     case "PHYSICAL_PRODUCT":
       return "Sacred Essential";
+    case "ASTROLOGY_REPORT":
+      return "Astrology Report";
   }
 }
 

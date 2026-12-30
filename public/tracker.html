@@ -1348,11 +1348,11 @@
                 <span class="dep-list">Deps: F04, F08, F09</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">Sankalp intake (incl. Mahalakshmi booking rules), Muhurat slots, Vastu uploads &amp; Prokerala Astrology Reports</span>
-                    <span class="item-note">Includes single-person Sankalp validation (Kashyap Gotra fallback), Kundali birth details (DOB/TOB/POB), R2 floorplan uploads, gated <code>digital_entitlement</code> PDFs, and reminder emails.</span>
+                    <span class="item-note">Live: <code>muhurat_slot</code> (180 seeded slots), <code>ritual_booking</code>, <code>sankalp_profile</code>, <code>digital_entitlement</code>, protected Mahalakshmi Kashyap-Gotra rules, R2 Vastu floorplan presign, Prokerala D1/D9/D10 PDF reports, <code>/astrology</code> preview studio, and hourly reminder cron.</span>
                   </div>
                 </li>
               </ul>
@@ -1364,11 +1364,11 @@
                 <span class="dep-list">Deps: F04, F09</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">Sequential FY invoice numbers (<code>VV/26-27/0001</code>), B2B GST billing profiles, CGST+SGST / IGST / USD export &amp; PDF archive</span>
-                    <span class="item-note">Server-side <code>@react-pdf/renderer</code> PDF stored in Cloudflare R2 with buyer GSTIN/legal name snapshots and emailed on payment capture.</span>
+                    <span class="item-note">Live: atomic <code>invoice_counter</code>, <code>billing_profile</code>, <code>invoice</code>, branded <code>@react-pdf/renderer</code> PDFs archived in private R2, emailed with PDF attachments on payment capture, and signed downloads via <code>/api/invoices/[orderId]/download</code>.</span>
                   </div>
                 </li>
               </ul>
@@ -1615,6 +1615,11 @@
               <td>2026-12-30</td>
               <td><strong>Brand &amp; Plan Alignment</strong></td>
               <td>Reviewed V1.1 Board Release Preview PDF &amp; brand UI references: extracted lossless official transparent Vidhividhan logos (<code>vv-logo-full.png</code>, <code>vv-logo-sq.png</code>, <code>vv-favicon-512.png</code>), documented all 6 active legacy WP snippets &amp; protected Mahalakshmi booking rules (<code>docs/LEGACY-ACTIVE-SNIPPETS-SUMMARY.md</code>), generated &amp; uploaded 4 clean editorial devotional artworks to Cloudflare R2 (<code>brand/*</code>), refreshed the Warm Temple Devotional palette (<code>#FDF8F0</code> / <code>#4A1C12</code> / <code>#C25114</code>) &amp; tagline (<em>Your Faith. Our Responsibility.</em>), upgraded <code>/login</code>, <code>/register</code> &amp; <code>/account</code> (<code>My Vidhividhan</code> hero banner), and incorporated all 7 PDF architectural upgrades into <code>docs/P3-P5-PARALLEL-EXECUTION-PLAN.md</code>.</td>
+            </tr>
+            <tr>
+              <td>2026-12-30</td>
+              <td><strong>Phase 3 (F10–F11)</strong></td>
+              <td>Built &amp; pushed 7 new <code>commerce</code> tables (<code>muhurat_slot</code>, <code>sankalp_profile</code>, <code>ritual_booking</code>, <code>digital_entitlement</code>, <code>billing_profile</code>, <code>invoice_counter</code>, <code>invoice</code>), seeded 180 rolling Muhurat slots, Mahalakshmi Diwali Special Puja (SKU <code>DIWALI-DHANVARSH-2026</code>), and 2 approved + 1 draft-gated commercial Astrology Reports. Shipped protected Mahalakshmi Sankalp rules, atomic Muhurat reservation, private R2 Vastu floorplan uploads, Prokerala D1/D9/D10 PDF reports + strict entitlement gate, B2B/B2C GST &amp; USD Export <code>@react-pdf/renderer</code> invoicing, interactive <code>/astrology</code> preview studio, and post-payment orchestration. Verified <code>81/81</code> Vitest tests &amp; production build. <strong>Phase 3 (F10–F11) 100% complete!</strong></td>
             </tr>
           </tbody>
         </table>

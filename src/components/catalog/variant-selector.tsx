@@ -51,6 +51,12 @@ function getCtaConfig(archetype: CatalogArchetype): {
         icon: "shop",
         heading: "Select Option",
       };
+    case "ASTROLOGY_REPORT":
+      return {
+        label: "Order Astrology Report",
+        icon: "consultation",
+        heading: "Select Report Edition",
+      };
   }
 }
 

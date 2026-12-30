@@ -2,7 +2,12 @@ import { sql } from "drizzle-orm";
 import { boolean, index, integer, jsonb, text, timestamp } from "drizzle-orm/pg-core";
 import { commerceSchema, user } from "./auth";
 
-export const CATALOG_ARCHETYPES = ["PUJA_RITUAL", "CONSULTATION", "PHYSICAL_PRODUCT"] as const;
+export const CATALOG_ARCHETYPES = [
+  "PUJA_RITUAL",
+  "CONSULTATION",
+  "PHYSICAL_PRODUCT",
+  "ASTROLOGY_REPORT",
+] as const;
 
 export type CatalogArchetype = (typeof CATALOG_ARCHETYPES)[number];
 
@@ -34,12 +39,26 @@ export interface CatalogArchetypeMeta {
   livestreamAvailable?: boolean;
   templeLocation?: string;
   panditCount?: number;
+  requiresSinglePersonSankalp?: boolean;
+  legacyProductId?: number;
+  eventDateLabel?: string;
+  registrationClosesLabel?: string;
+  participationLabel?: string;
+  purposeLabel?: string;
+  orderedCategories?: string[];
 
   // CONSULTATION fields
   consultationMode?: "video" | "phone" | "in_person" | "hybrid";
   requiresBirthDetails?: boolean;
   requiresFloorplan?: boolean;
   languages?: string[];
+
+  // ASTROLOGY_REPORT fields
+  reportType?: string;
+  defaultChartStyle?: "NORTH_INDIAN" | "SOUTH_INDIAN";
+  divisionalCharts?: string[];
+  pageCountEstimate?: number;
+  commercialApproved?: boolean;
 
   // PHYSICAL_PRODUCT fields
   origin?: string;
