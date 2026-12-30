@@ -25,8 +25,8 @@ const DEFAULT_HOME_PAGE: CmsPageContent = {
       heading: "Authentic Vedic Rituals, Astrology & Sacred Essentials — Wherever You Are",
       subheading:
         "Connect with verified Vedic pandits and experienced astrologers for personalized online pujas, dosh nivaran homams, Vastu consultations, and pure pooja samagri.",
-      primaryCta: { label: "Explore Online Pujas", href: "#offerings" },
-      secondaryCta: { label: "Book Astrology / Vastu", href: "#offerings" },
+      primaryCta: { label: "Explore Online Pujas", href: "/pujas" },
+      secondaryCta: { label: "Book Astrology / Vastu", href: "/consultations" },
       highlights: [
         "Personalized Sankalp & Live/Recorded Rituals",
         "Seamless INR (UPI/GST) & Global USD Checkout",

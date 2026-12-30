@@ -15,22 +15,25 @@ export function Footer() {
           <p className="text-xs font-bold uppercase tracking-wider text-amber-300">Services</p>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <Link href="/#offerings" className="hover:text-white transition-colors">
+              <Link href="/pujas" className="hover:text-white transition-colors">
                 Online &amp; Temple Poojas
               </Link>
             </li>
             <li>
-              <Link href="/#offerings" className="hover:text-white transition-colors">
+              <Link
+                href="/consultations?goal=astrology"
+                className="hover:text-white transition-colors"
+              >
                 Astrology &amp; Kundali
               </Link>
             </li>
             <li>
-              <Link href="/#offerings" className="hover:text-white transition-colors">
+              <Link href="/consultations?goal=vastu" className="hover:text-white transition-colors">
                 Vastu Consultations
               </Link>
             </li>
             <li>
-              <Link href="/#offerings" className="hover:text-white transition-colors">
+              <Link href="/shop" className="hover:text-white transition-colors">
                 Pooja Samagri Shop
               </Link>
             </li>

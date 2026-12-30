@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vidhividhan 2.0 — Live Implementation &amp; Milestone Tracker</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f4efe8;
+      --surface-tint: #fff8ee;
+      --ink: #181c2e;
+      --ink-muted: #4b5268;
+      --ink-subtle: #6e758d;
+      --border: #e5dfd5;
+      --border-strong: #d3c9b9;
+      --brand: #b85314;
+      --brand-light: #e67e22;
+      --brand-bg: #fff2e6;
+      --done: #0f766e;
+      --done-bg: #ecfdf5;
+      --done-border: #a7f3d0;
+      --indigo: #2e3a8c;
+      --indigo-bg: #eef2ff;
+      --warn: #a16207;
+      --warn-bg: #fefce8;
+      --warn-border: #fde68a;
+      --deferred: #64748b;
+      --deferred-bg: #f1f5f9;
+      --deferred-border: #cbd5e1;
+      --shadow-sm: 0 1px 2px rgba(24, 28, 46, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 28, 46, 0.07);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 272px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 15px; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: #141829;
+      color: #d6dbea;
+      padding: 24px 18px 28px;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .brand-block {
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .brand-eyebrow {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #f3a65d;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.3rem;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: #9ba5c2;
+      margin-top: 4px;
+    }
+
+    .toc { display: flex; flex-direction: column; gap: 3px; }
+
+    .toc-label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #7d88a8;
+      font-weight: 700;
+      padding: 10px 10px 4px;
+    }
+
+    .toc a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      color: #c5cde2;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .toc a:hover { background: rgba(255,255,255,0.07); color: #ffffff; }
+    .toc a .pill-mini {
+      font-family: Consolas, monospace;
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.09);
+      color: #cbd5e1;
+    }
+    .toc a .pill-mini.done { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; }
+    .toc a .pill-mini.wip { background: rgba(245, 158, 11, 0.24); color: #fcd34d; }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-side {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: rgba(255,255,255,0.08);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-side:hover {
+      background: rgba(230, 126, 34, 0.3);
+      border-color: rgba(243, 166, 93, 0.6);
+    }
+
+    /* Main Content */
+    .main {
+      padding: 34px 44px 80px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #161b2e 0%, #242240 55%, #4a2511 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 34px 36px 30px;
+      margin-bottom: 26px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: #d6dbea;
+      font-size: 0.94rem;
+      max-width: 780px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      font-size: 0.8rem;
+      color: #cbd5e1;
+    }
+
+    .hero-meta strong { color: #ffffff; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+    }
+
+    .kpi-value {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .progress-track {
+      height: 8px;
+      width: 100%;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand), var(--done));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Filter bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 26px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filter-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover { border-color: var(--brand); color: var(--brand); }
+    .filter-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Sections */
+    section { margin-bottom: 36px; scroll-margin-top: 24px; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .section-eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--brand);
+      font-weight: 700;
+    }
+
+    .section-head h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.45rem;
+      color: var(--ink);
+      margin-top: 2px;
+    }
+
+    .section-count {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--surface-alt);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+
+    /* Callout */
+    .callout {
+      background: var(--surface-tint);
+      border: 1px solid #f5d0a9;
+      border-left: 4px solid var(--brand);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 0.88rem;
+      color: var(--ink);
+    }
+
+    .callout strong { color: var(--brand); }
+
+    /* Cards Grid */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .card-subtitle {
+      font-size: 0.78rem;
+      color: var(--ink-subtle);
+      margin-top: 2px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .badge-done { background: var(--done-bg); color: var(--done); border: 1px solid var(--done-border); }
+    .badge-wip { background: var(--brand-bg); color: var(--brand); border: 1px solid #fed7aa; }
+    .badge-todo { background: var(--surface-alt); color: var(--ink-muted); border: 1px solid var(--border-strong); }
+    .badge-deferred { background: var(--deferred-bg); color: var(--deferred); border: 1px solid var(--deferred-border); }
+
+    /* Checklist items */
+    .checklist {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid transparent;
+      font-size: 0.87rem;
+      transition: background 0.12s ease;
+    }
+
+    .check-item[data-status="done"] {
+      background: #f6fdf9;
+      border-color: #d1fae5;
+    }
+
+    .check-item[data-status="deferred"] {
+      background: #f8fafc;
+      border-color: #e2e8f0;
+      color: var(--ink-subtle);
+    }
+
+    .check-item.hidden-by-filter { display: none; }
+
+    .box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+      line-height: 1;
+    }
+
+    .box-done {
+      background: var(--done);
+      color: #ffffff;
+      border: 1.5px solid var(--done);
+    }
+
+    .box-todo {
+      background: #ffffff;
+      color: transparent;
+      border: 2px solid var(--border-strong);
+    }
+
+    .box-deferred {
+      background: var(--deferred-bg);
+      color: var(--deferred);
+      border: 1.5px dashed var(--deferred);
+      font-size: 0.7rem;
+    }
+
+    .item-body { flex: 1; min-width: 0; }
+    .item-title { font-weight: 600; color: var(--ink); }
+    .check-item[data-status="deferred"] .item-title { color: var(--ink-muted); }
+    .item-note {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    code {
+      font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+      font-size: 0.78rem;
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Phase Container */
+    .phase-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .phase-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .phase-title-group h3 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.18rem;
+      color: var(--ink);
+    }
+
+    .phase-title-group p {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .feature-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .feature-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      background: #fdfcfa;
+    }
+
+    .feature-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .feature-id {
+      font-family: Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      margin-right: 6px;
+    }
+
+    .feature-name {
+      font-weight: 700;
+      font-size: 0.96rem;
+      color: var(--ink);
+    }
+
+    .dep-list {
+      font-size: 0.74rem;
+      color: var(--ink-subtle);
+    }
+
+    /* Activity Log */
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: 0.85rem;
+    }
+
+    .log-table th, .log-table td {
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .log-table th {
+      background: var(--surface-alt);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .log-table tr:last-child td { border-bottom: none; }
+
+    @media (max-width: 960px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .main { padding: 24px 18px 60px; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .card-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .sidebar, .toolbar { display: none; }
+      .shell { grid-template-columns: 1fr; }
+      .main { padding: 0; max-width: 100%; }
+      .phase-block, .card { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-eyebrow">Live Delivery Tracker</div>
+        <div class="brand-title">Vidhividhan 2.0</div>
+        <div class="brand-sub">Local Dev &rarr; Vercel E2E &rarr; Prod</div>
+      </div>
+
+      <nav class="toc">
+        <div class="toc-label">Setup &amp; Dependencies</div>
+        <a href="#initial-setup"><span>1. Initial Setup</span><span class="pill-mini wip" data-nav-count="initial-setup">9/10</span></a>
+        <a href="#external-deps"><span>2. External Services</span><span class="pill-mini wip" data-nav-count="external-deps">14/17</span></a>
+
+        <div class="toc-label">Implementation Phases</div>
+        <a href="#phase-0"><span>Phase 0 · Foundation (F01–F04)</span><span class="pill-mini done" data-nav-count="phase-0">11/11</span></a>
+        <a href="#phase-1"><span>Phase 1 · Catalog (F05–F06)</span><span class="pill-mini" data-nav-count="phase-1">0/4</span></a>
+        <a href="#phase-2"><span>Phase 2 · Commerce (F07–F09)</span><span class="pill-mini" data-nav-count="phase-2">0/4</span></a>
+        <a href="#phase-3"><span>Phase 3 · Rituals &amp; GST (F10–F11)</span><span class="pill-mini" data-nav-count="phase-3">0/2</span></a>
+        <a href="#phase-4"><span>Phase 4 · Portals (F12–F13)</span><span class="pill-mini" data-nav-count="phase-4">0/2</span></a>
+        <a href="#phase-5"><span>Phase 5 · CMS &amp; ETL (F14–F16)</span><span class="pill-mini" data-nav-count="phase-5">0/3</span></a>
+        <a href="#phase-6"><span>Phase 6 · E2E &amp; Cutover (F17–F18)</span><span class="pill-mini" data-nav-count="phase-6">0/1</span></a>
+
+        <div class="toc-label">History</div>
+        <a href="#milestone-log"><span>Activity &amp; Milestone Log</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="btn-side" href="/">Open Vidhividhan Storefront</a>
+        <button class="btn-side" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <header class="hero">
+        <div class="hero-eyebrow">Living Engineering Document · Option A + Day-1 Guardrails</div>
+        <h1>Vidhividhan 2.0 — Implementation &amp; Milestone Tracker</h1>
+        <p>
+          Tracks workspace scaffolding, free-tier external service provisioning (Neon, Upstash, Resend, Google OAuth, Cloudflare R2, Vercel),
+          and every feature milestone from <strong>F01</strong> through <strong>F18</strong>.
+        </p>
+        <div class="hero-meta">
+          <span><strong>App Root:</strong> <code>c:\projects\vidhividhan\vidhividhan-web</code></span>
+          <span><strong>Current Target:</strong> Local Dev &rarr; Vercel Staging E2E</span>
+          <span><strong>Bluehost DNS / VPS:</strong> Deferred until post-Vercel E2E</span>
+          <span><strong>Last Updated:</strong> December 29, 2026</span>
+        </div>
+      </header>
+
+      <!-- Auto-Computed KPI Summary -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Active Milestones Done</div>
+          <div class="kpi-value" id="kpi-overall-pct">63%</div>
+          <div class="kpi-sub" id="kpi-overall-sub">34 of 54 active items done</div>
+          <div class="progress-track"><div class="progress-fill" id="kpi-overall-bar" style="width:63%"></div></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">External Dependencies</div>
+          <div class="kpi-value" id="kpi-deps-val">14/17</div>
+          <div class="kpi-sub" id="kpi-deps-sub">Neon, Upstash, Resend, Google, R2 live</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Phase 0 Foundation</div>
+          <div class="kpi-value" id="kpi-p0-val">100%</div>
+          <div class="kpi-sub" id="kpi-p0-sub">11 of 11 Phase 0 checks done</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Deferred (Bluehost)</div>
+          <div class="kpi-value" id="kpi-def-val">3</div>
+          <div class="kpi-sub">Intentionally paused for Vercel E2E</div>
+        </div>
+      </div>
+
+      <div class="callout">
+        <strong>Current Execution Strategy:</strong> Bluehost DNS verification (<code>mail.vidhividhan.com</code>) and Bluehost VPS production cutover (<code>F18</code>) are intentionally skipped for now. All active work targets <strong>local development</strong> and <strong>Vercel Staging E2E testing</strong> using free-tier Neon PostgreSQL, Upstash Redis, Resend (<code>onboarding@resend.dev</code>), Google OAuth, and Cloudflare R2.
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="toolbar">
+        <div class="filter-group">
+          <button class="filter-btn active" data-filter="all">All Items</button>
+          <button class="filter-btn" data-filter="done">&#10003; Completed</button>
+          <button class="filter-btn" data-filter="todo">&#9744; Remaining</button>
+          <button class="filter-btn" data-filter="deferred">&#9208; Deferred</button>
+        </div>
+        <div class="legend">
+          <span><span class="box box-done" style="width:16px;height:16px;font-size:0.7rem;">&#10003;</span> Completed</span>
+          <span><span class="box box-todo" style="width:16px;height:16px;"></span> Remaining</span>
+          <span><span class="box box-deferred" style="width:16px;height:16px;">&#9208;</span> Deferred (Post-Vercel)</span>
+        </div>
+      </div>
+
+      <!-- ========================================================= -->
+      <!-- SECTION 1: INITIAL WORKSPACE & ENVIRONMENT SETUP          -->
+      <!-- ========================================================= -->
+      <section id="initial-setup" data-track-section="initial-setup">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">Section 01</div>
+            <h2>Initial Local Workspace &amp; Toolchain Setup</h2>
+          </div>
+          <span class="section-count" data-section-count="initial-setup">...</span>
+        </div>
+
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Project Scaffold &amp; Build Verification</div>
+                <div class="card-subtitle">Node v22.23.5 · pnpm 10.33.0 · Next.js 15.5.31 · React 19</div>
+              </div>
+              <span class="badge badge-done">Verified</span>
+            </div>
+            <ul class="checklist">
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Scaffold Next.js 15 App Router workspace in <code>vidhividhan-web</code></span>
+                  <span class="item-note">TypeScript strict mode, Tailwind CSS v4, Drizzle ORM, Vitest, ESLint, Prettier, Docker templates.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Install project dependencies (<code>pnpm install</code>)</span>
+                  <span class="item-note">502 packages installed cleanly; <code>pnpm-lock.yaml</code> generated (lockfileVersion 9.0).</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Fix Windows <code>output: "standalone"</code> symlink EPERM in <code>next.config.ts</code></span>
+                  <span class="item-note">Auto-enables <code>standalone</code> on Linux/Docker/CI/Vercel while keeping Windows local builds clean.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Verify <code>typecheck</code>, <code>lint</code>, <code>test</code> (6/6), <code>build</code> &amp; live route probes</span>
+                  <span class="item-note">Verified <code>/</code> (INR/USD Geo-IP cookies &amp; security headers), <code>/login</code>, <code>/register</code>, <code>/account</code> &amp; <code>/admin</code> 307 redirects, and <code>/api/media/presign</code> 401 guard.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Create git-ignored <code>.env.local</code> with generated cryptographic secrets</span>
+                  <span class="item-note">Generated 32-byte random <code>BETTER_AUTH_SECRET</code> and <code>CRON_SECRET</code> directly into <code>.env.local</code>.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Repository, Hygiene &amp; Staging Deployment</div>
+                <div class="card-subtitle">GitHub CI + Vercel Staging for E2E Dev Testing</div>
+              </div>
+              <span class="badge badge-done">Live</span>
+            </div>
+            <ul class="checklist">
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Normalize formatting across scaffolded files (<code>pnpm format</code>)</span>
+                  <span class="item-note">Formatted all <code>src/</code> files; <code>pnpm format:check</code> passes 100%.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="todo">
+                <span class="box box-todo"></span>
+                <div class="item-body">
+                  <span class="item-title">Optional: Resolve non-blocking peer dependency warnings</span>
+                  <span class="item-note">Bump <code>drizzle-orm</code> (&ge;0.45.2), <code>drizzle-kit</code> (&ge;0.31.4), and <code>@react-email/components</code> (1.0.x) before Phase 1.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Initialize Git repo &amp; push to private GitHub repository</span>
+                  <span class="item-note">Pushed <code>main</code> &amp; <code>staging</code> to <code>flyingfalcon99/vidhividhan-web</code> (commit <code>f9b0943</code>); GitHub Actions CI triggered.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Connect GitHub repo to Vercel Staging &amp; sync environment variables</span>
+                  <span class="item-note">Live at <code>https://vidhividhan-web.vercel.app</code> — verified <code>/</code> (Edge Geo-IP <code>vv_currency=USD</code>), <code>/api/health</code> (Neon + Upstash), live Google OAuth sign-in &amp; <code>/admin</code> access.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Next Session: Publish live tracker to Vercel for easy sharing</span>
+                  <span class="item-note">Live at <code>https://vidhividhan-web.vercel.app/tracker.html</code></span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECTION 2: EXTERNAL SERVICES & DEPENDENCIES               -->
+      <!-- ========================================================= -->
+      <section id="external-deps" data-track-section="external-deps">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">Section 02</div>
+            <h2>External Services, Cloud Accounts &amp; Dependencies</h2>
+          </div>
+          <span class="section-count" data-section-count="external-deps">...</span>
+        </div>
+
+        <div class="card-grid">
+          <!-- Neon -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Neon PostgreSQL (Database)</div>
+                <div class="card-subtitle">Free Tier · Project <code>round-hall-69576705</code> · AWS US-East-1</div>
+              </div>
+              <span class="badge badge-done">Connected</span>
+            </div>
+            <ul class="checklist">
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Create Neon Postgres 16 project &amp; link via <code>neon init</code></span>
+                  <span class="item-note">Linked org <code>org-aged-cake-83764636</code>, branch <code>production</code>, <code>neon.ts</code> set with <code>auth: false</code> (keeps self-hosted Better Auth portable).</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Install Neon CLI, global Neon skills (7) &amp; Neon MCP server</span>
+                  <span class="item-note">Populated <code>DATABASE_URL</code> &amp; <code>DATABASE_URL_UNPOOLED</code> into <code>.env.local</code>.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Push Drizzle <code>commerce</code> schema &amp; verify <code>/api/health</code></span>
+                  <span class="item-note">Created <code>commerce.user</code>, <code>session</code>, <code>account</code>, <code>verification</code>, <code>cms_page</code>. Live health ping: <code>ok</code> (33 ms).</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="todo">
+                <span class="box box-todo"></span>
+                <div class="item-body">
+                  <span class="item-title">Rotate <code>neondb_owner</code> password before storing real user data</span>
+                  <span class="item-note">Recommended security hygiene since connection string was pasted in chat; refresh via <code>neon env pull</code>.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Upstash -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Upstash Redis (Serverless Cache &amp; Rate Limit)</div>
+                <div class="card-subtitle">Free Tier · DB <code>vidhividhan-dev</code> · AWS US-East-1</div>
+              </div>
+              <span class="badge badge-done">Connected</span>
+            </div>
+            <ul class="checklist">
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Configure Upstash remote MCP server &amp; global skills (15)</span>
+                  <span class="item-note">Authenticated via OAuth in Antigravity; verified via <code>redis_list_databases</code>.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Provision <code>vidhividhan-dev</code> Redis DB in <code>us-east-1</code></span>
+                  <span class="item-note">Colocated with Neon Postgres; endpoint <code>integral-crane-265423.upstash.io</code> (TLS enabled).</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Save REST credentials to <code>.env.local</code> &amp; verify <code>/api/health</code></span>
+                  <span class="item-note">Live health check confirmed <code>cache: { status: "ok", mode: "upstash", latencyMs: 65 }</code>.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Resend -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Resend (Transactional Email &amp; OTP)</div>
+                <div class="card-subtitle">Free Tier · 3,000 emails/mo · US-East-1</div>
+              </div>
+              <span class="badge badge-done">Dev Verified</span>
+            </div>
+            <ul class="checklist">
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Configure Resend MCP server &amp; global skills (5)</span>
+                  <span class="item-note">Authenticated via OAuth with full access for setup.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Create scoped sending key <code>vidhividhan-dev</code> &amp; save in <code>.env.local</code></span>
+                  <span class="item-note">Key ID <code>ddcd42f5-8d24-41a1-918e-3e0fd7c89029</code> (<code>sending_access</code>); hardened adapter with idempotency keys &amp; exponential backoff.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Verify live OTP delivery &amp; idempotency deduplication</span>
+                  <span class="item-note">Verified via <code>onboarding@resend.dev</code> &rarr; <code>delivered@resend.dev</code> (ID <code>01a2c315-604c-7dd9-b81a-a43634cfbc7a</code>) + Better Auth OTP end-to-end flow.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="deferred">
+                <span class="box box-deferred">&#9208;</span>
+                <div class="item-body">
+                  <span class="item-title">Add Bluehost DNS records &amp; verify <code>mail.vidhividhan.com</code> + DMARC</span>
+                  <span class="item-note">Domain created in Resend (<code>dc1b9e45-335d-4a0f-8833-0f20ca3565c4</code>), DNS addition on Bluehost India skipped until production cutover.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Google OAuth -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Google Cloud OAuth 2.0 (Social Sign-In)</div>
+                <div class="card-subtitle">Free · Enables "Continue with Google" on <code>/login</code></div>
+              </div>
+              <span class="badge badge-done">Verified</span>
+            </div>
+            <ul class="checklist">
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Create Google Cloud OAuth 2.0 Web Client &amp; consent screen</span>
+                  <span class="item-note">Authorized redirect URIs active for both <code>localhost:3000</code> and <code>https://vidhividhan-web.vercel.app/api/auth/callback/google</code>.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Save <code>GOOGLE_CLIENT_ID</code> &amp; <code>GOOGLE_CLIENT_SECRET</code> in <code>.env.local</code></span>
+                  <span class="item-note">Verified "Continue with Google" renders on <code>/login</code> and Better Auth generates valid <code>accounts.google.com</code> OAuth redirect URL.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Cloudflare R2 -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Cloudflare R2 Object Storage (Media &amp; PDFs)</div>
+                <div class="card-subtitle">Free Tier · Bucket <code>vidhividhan-media</code> · $0 egress</div>
+              </div>
+              <span class="badge badge-done">Verified</span>
+            </div>
+            <ul class="checklist">
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Create R2 bucket <code>vidhividhan-media</code> &amp; enable public dev URL</span>
+                  <span class="item-note">Public dev URL enabled (<code>pub-e80f62baf29a4042ae7ade4bc942244f.r2.dev</code>) and CORS configured for <code>localhost:3000</code> &amp; <code>vidhividhan-web.vercel.app</code>.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Generate R2 Account API Token &amp; save <code>R2_*</code> vars in <code>.env.local</code></span>
+                  <span class="item-note">Verified end-to-end presigned <code>PUT</code> (200), public <code>GET</code> (200, 38/38 bytes matched), and <code>deleteObject</code> cleanup.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Phase 2+ External Services -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">Phase 2+ External APIs &amp; Production Infra</div>
+                <div class="card-subtitle">Razorpay, FX Rates, Vercel Staging &amp; Bluehost VPS</div>
+              </div>
+              <span class="badge badge-todo">Upcoming</span>
+            </div>
+            <ul class="checklist">
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
+                <div class="item-body">
+                  <span class="item-title">Vercel Staging project linked to GitHub (<code>staging</code> / <code>main</code>)</span>
+                  <span class="item-note">Live at <code>https://vidhividhan-web.vercel.app</code> (free Hobby tier for E2E dev/QA testing).</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="todo">
+                <span class="box box-todo"></span>
+                <div class="item-body">
+                  <span class="item-title">FX Rate API integration (Frankfurter primary &rarr; ExchangeRate-API fallback)</span>
+                  <span class="item-note">Phase 2 (F07): 6-hour cron sync into Postgres + Upstash Redis; $0 free tier.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="todo">
+                <span class="box box-todo"></span>
+                <div class="item-body">
+                  <span class="item-title">Razorpay Test Mode keys &amp; webhook signing secret (INR + USD)</span>
+                  <span class="item-note">Phase 2 (F09): UPI, domestic cards, and international USD card checkout testing.</span>
+                </div>
+              </li>
+              <li class="check-item" data-status="deferred">
+                <span class="box box-deferred">&#9208;</span>
+                <div class="item-body">
+                  <span class="item-title">Bluehost VPS Docker stack, Caddy TLS &amp; Cloudflare WAF cutover</span>
+                  <span class="item-note">Deferred until full local &amp; Vercel staging E2E validation is complete.</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECTION 3: PHASE & FEATURE IMPLEMENTATION (F01 - F18)     -->
+      <!-- ========================================================= -->
+      <section id="phases-overview">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">Section 03</div>
+            <h2>Phase-by-Phase &amp; Feature Implementation (F01–F18)</h2>
+          </div>
+          <span class="section-count">Architecture Option A + 4 Day-1 Guardrails</span>
+        </div>
+
+        <!-- PHASE 0 -->
+        <div class="phase-block" id="phase-0" data-track-section="phase-0">
+          <div class="phase-top">
+            <div class="phase-title-group">
+              <h3>Phase 0 — Foundation, Design System, Auth &amp; Core Adapters (F01–F04)</h3>
+              <p>Core Next.js scaffold, isolated <code>commerce</code> DB schema, Better Auth RBAC, R2 &amp; Resend adapters.</p>
+            </div>
+            <span class="section-count" data-section-count="phase-0">...</span>
+          </div>
+
+          <div class="feature-list">
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F01</span><span class="feature-name">Project Scaffold, DB, Redis, Edge Middleware &amp; CI/CD</span></div>
+                <span class="dep-list">Deps: None (Start)</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">Next.js 15 + TypeScript + Drizzle <code>commerce</code> schema + portable Redis client + <code>/api/health</code></span>
+                    <span class="item-note">Verified live against Neon Postgres (33 ms) &amp; Upstash Redis (65 ms).</span>
+                  </div>
+                </li>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">Zero-DB-write Edge Geo-IP middleware (<code>src/middleware.ts</code>) &amp; security headers</span>
+                    <span class="item-note">Verified <code>vv_currency=INR</code> default and <code>vv_currency=USD</code> for <code>cf-ipcountry: US</code>.</span>
+                  </div>
+                </li>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">GitHub Actions CI/CD workflows &amp; Docker production templates scaffolded</span>
+                    <span class="item-note">Created <code>.github/workflows/ci.yml</code>, <code>deploy-vps.yml</code>, <code>docker/Dockerfile</code>, <code>Caddyfile</code>.</span>
+                  </div>
+                </li>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">Push to GitHub &amp; verify green CI + Vercel Staging deployment</span>
+                    <span class="item-note">Pushed to <code>flyingfalcon99/vidhividhan-web</code>; live on <code>https://vidhividhan-web.vercel.app</code>.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F02</span><span class="feature-name">Vidhividhan Design System &amp; Storefront Shell</span></div>
+                <span class="dep-list">Deps: F01</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">Sacred Modern Tailwind v4 theme tokens, typography &amp; base UI primitives</span>
+                    <span class="item-note">Inter + Playfair Display, Button, Card, Badge, Input/Label in <code>src/components/ui/</code>.</span>
+                  </div>
+                </li>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">Storefront Navbar, Footer &amp; JSON-driven CMS BlockRenderer (Guardrails #2 &amp; #3)</span>
+                    <span class="item-note">HeroBlock, TrustBarBlock, CategoryGridBlock, FaqBlock served via <code>cms.service.ts</code>.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F03</span><span class="feature-name">IAM, Better Auth (Password, Email OTP, Google) &amp; RBAC</span></div>
+                <span class="dep-list">Deps: F01, F04</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">Better Auth + Drizzle adapter, 5-role RBAC guards &amp; Auth/Account/Admin pages</span>
+                    <span class="item-note">Verified <code>/login</code>, <code>/register</code>, <code>/account</code> &amp; <code>/admin</code> guards, and live Email OTP send via Resend + Neon.</span>
+                  </div>
+                </li>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">Enable Google OAuth &amp; run interactive browser sign-up / admin role smoke test</span>
+                    <span class="item-note">Verified live Google OAuth sign-in, <code>customer</code> RBAC redirect + on-page Access Restricted alert, and admin promotion for <code>/admin</code> Ops portal.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F04</span><span class="feature-name">Cloudflare R2 Media &amp; Resend Email Adapters</span></div>
+                <span class="dep-list">Deps: F01</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">Resend email adapter (idempotency + retries), React Email OTP template &amp; live test</span>
+                    <span class="item-note">Verified deduplicated send + end-to-end Better Auth OTP flow through Resend.</span>
+                  </div>
+                </li>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">Cloudflare R2 S3 adapter &amp; RBAC-protected <code>/api/media/presign</code> route implemented</span>
+                    <span class="item-note">Code complete; verified 401 guard when unauthenticated.</span>
+                  </div>
+                </li>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
+                  <div class="item-body">
+                    <span class="item-title">Configure R2 credentials &amp; verify live presigned upload end-to-end</span>
+                    <span class="item-note">Verified live presigned <code>PUT</code>, public <code>r2.dev</code> WebP fetch (38/38 bytes), and object cleanup.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHASE 1 -->
+        <div class="phase-block" id="phase-1" data-track-section="phase-1">
+          <div class="phase-top">
+            <div class="phase-title-group">
+              <h3>Phase 1 — Unified Catalog &amp; Storefront Discovery (F05–F06)</h3>
+              <p>Single normalized catalog powering Online Pujas, Astrology/Vastu Consultations, and Pooja Samagri Shop.</p>
+            </div>
+            <span class="section-count" data-section-count="phase-1">...</span>
+          </div>
+          <div class="feature-list">
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F05</span><span class="feature-name">Unified Catalog Schema &amp; APIs</span></div>
+                <span class="dep-list">Deps: F01, F04</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Drizzle schema for <code>PUJA_RITUAL</code>, <code>CONSULTATION</code>, and <code>PHYSICAL_PRODUCT</code></span>
+                    <span class="item-note">Categories, variants/packages, INR/USD override prices, HSN/SAC tax classes, inventory, FAQs &amp; reviews in <code>commerce</code> schema.</span>
+                  </div>
+                </li>
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Catalog query service, seed script &amp; typed Server Actions / API routes</span>
+                    <span class="item-note">Seed representative Pujas, Astrology/Vastu services, and Samagri items for local &amp; Vercel dev testing.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F06</span><span class="feature-name">Storefront Pages, Category Filters &amp; Search</span></div>
+                <span class="dep-list">Deps: F02, F05</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Mega-Menu, Goal/Category browse pages (<code>/pujas</code>, <code>/consultations</code>, <code>/shop</code>)</span>
+                    <span class="item-note">Filter by life intention (Health, Wealth, Marriage, Dosh Nivaran, Homam, Samagri), price &amp; deity.</span>
+                  </div>
+                </li>
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Detail pages (PDP) with tier/variant selector, benefits, FAQs, reviews &amp; Postgres full-text search</span>
+                    <span class="item-note">ISR cached pages with zero unnecessary background AJAX requests.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHASE 2 -->
+        <div class="phase-block" id="phase-2" data-track-section="phase-2">
+          <div class="phase-top">
+            <div class="phase-title-group">
+              <h3>Phase 2 — Multi-Currency, Cart, Coupons &amp; Checkout (F07–F09)</h3>
+              <p>Eliminates legacy WOOCS AJAX bloat; adds persistent hybrid cart and Razorpay INR/USD checkout.</p>
+            </div>
+            <span class="section-count" data-section-count="phase-2">...</span>
+          </div>
+          <div class="feature-list">
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F07</span><span class="feature-name">Multi-Currency &amp; Geo-IP Pricing Engine</span></div>
+                <span class="dep-list">Deps: F01, F05, F06</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">6-hour FX sync cron (Frankfurter primary &rarr; ExchangeRate-API fallback)</span>
+                    <span class="item-note">Persist rates in Postgres + Upstash Redis; interactive Navbar INR/USD switcher + per-SKU manual USD override.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F08</span><span class="feature-name">Hybrid Cart, Wishlist &amp; Festival Coupons</span></div>
+                <span class="dep-list">Deps: F03, F05, F07</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Guest + authenticated persistent cart (merges on sign-in), slide-over Cart Drawer &amp; Wishlist</span>
+                    <span class="item-note">Supports mixed carts (rituals + consultations + physical samagri) and flat/percentage coupon rules.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F09</span><span class="feature-name">Checkout, Tax Engine &amp; Razorpay Payments</span></div>
+                <span class="dep-list">Deps: F03, F07, F08</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Checkout flow, shipping calculator (physical items) &amp; GST/export tax snapshot</span>
+                    <span class="item-note">Immutable order pricing snapshot in INR or USD at checkout time.</span>
+                  </div>
+                </li>
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Razorpay Checkout (UPI/Cards/Global USD) + idempotent signed webhook &amp; refund handler</span>
+                    <span class="item-note">Verified end-to-end in Razorpay Test Mode on local &amp; Vercel staging.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHASE 3 -->
+        <div class="phase-block" id="phase-3" data-track-section="phase-3">
+          <div class="phase-top">
+            <div class="phase-title-group">
+              <h3>Phase 3 — Ritual Booking Engine &amp; Automated Invoicing (F10–F11)</h3>
+              <p>Structured Sankalp/Astrology/Vastu intake workflows and GST-compliant PDF invoicing.</p>
+            </div>
+            <span class="section-count" data-section-count="phase-3">...</span>
+          </div>
+          <div class="feature-list">
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F10</span><span class="feature-name">Ritual &amp; Consultation Booking Engine</span></div>
+                <span class="dep-list">Deps: F04, F08, F09</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Sankalp intake (Devotee, Gotra, Nakshatra, family, intention), Muhurat slot picker &amp; Astrology/Vastu forms</span>
+                    <span class="item-note">Includes Kundali birth details (DOB/TOB/POB), R2 floorplan uploads for Vastu, and automated reminder emails.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F11</span><span class="feature-name">Automated GST &amp; USD PDF Invoicing</span></div>
+                <span class="dep-list">Deps: F04, F09</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Sequential FY invoice numbers (<code>VV/26-27/0001</code>), CGST+SGST / IGST / USD export rules &amp; PDF archive</span>
+                    <span class="item-note">Server-side <code>@react-pdf/renderer</code> PDF stored in Cloudflare R2 and emailed on payment capture.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHASE 4 -->
+        <div class="phase-block" id="phase-4" data-track-section="phase-4">
+          <div class="phase-top">
+            <div class="phase-title-group">
+              <h3>Phase 4 — Devotee Account Portal &amp; Operations Admin (F12–F13)</h3>
+              <p>Self-service customer account and role-gated operations center under <code>/admin</code>.</p>
+            </div>
+            <span class="section-count" data-section-count="phase-4">...</span>
+          </div>
+          <div class="feature-list">
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F12</span><span class="feature-name">Devotee Account Portal (<code>/account</code>)</span></div>
+                <span class="dep-list">Deps: F03, F10, F11</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Order history, upcoming rituals &amp; livestream links, GST invoice downloads &amp; saved Gotra/Family profiles</span>
+                    <span class="item-note">1-click repeat bookings, saved shipping addresses, and wishlist management.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F13</span><span class="feature-name">Admin &amp; Pandit Operations Dashboard (<code>/admin</code>)</span></div>
+                <span class="dep-list">Deps: F03, F05, F10, F11</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Catalog CRUD, Order fulfillment, Ritual Calendar &amp; Pandit assignment, media proof uploads, Coupons &amp; GST CSV export</span>
+                    <span class="item-note">Keeps <code>/cms</code> cleanly reserved per Day-1 Guardrail #4.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHASE 5 -->
+        <div class="phase-block" id="phase-5" data-track-section="phase-5">
+          <div class="phase-top">
+            <div class="phase-title-group">
+              <h3>Phase 5 — CMS, Legacy WordPress Migration ETL &amp; SEO (F14–F16)</h3>
+              <p>Festival campaign pages, automated WordPress backup migration, and full 301 SEO preservation.</p>
+            </div>
+            <span class="section-count" data-section-count="phase-5">...</span>
+          </div>
+          <div class="feature-list">
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F14</span><span class="feature-name">CMS, Vedic Blog &amp; Festival Landing Pages</span></div>
+                <span class="dep-list">Deps: F02, F04, F13</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Structured Blog &amp; Festival Campaign builder (Diwali, Navratri, Shravan) with instant ISR revalidation</span>
+                    <span class="item-note">Served cleanly via <code>cms.service.ts</code> + <code>BlockRenderer</code>.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F15</span><span class="feature-name">Legacy WordPress Data &amp; Media Migration ETL</span></div>
+                <span class="dep-list">Deps: F04, F05, F14</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">Automated import from <code>local-setup-nov22-2026</code> &amp; WebP/AVIF media upload to Cloudflare R2</span>
+                    <span class="item-note">Dry-run validated on Vercel Staging.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F16</span><span class="feature-name">SEO, Structured Data (JSON-LD) &amp; 301 Redirects</span></div>
+                <span class="dep-list">Deps: F06, F14, F15</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">OpenGraph metadata, JSON-LD schemas, dynamic XML sitemaps, <code>robots.txt</code> &amp; legacy WordPress 301 map</span>
+                    <span class="item-note">Preserves search rankings across all existing <code>vidhividhan.com</code> URLs.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- PHASE 6 -->
+        <div class="phase-block" id="phase-6" data-track-section="phase-6">
+          <div class="phase-top">
+            <div class="phase-title-group">
+              <h3>Phase 6 — E2E Verification (Vercel Staging) &amp; Production Cutover (F17–F18)</h3>
+              <p>Playwright E2E, Lighthouse &amp; security audits on Vercel Staging; Bluehost VPS cutover deferred until ready.</p>
+            </div>
+            <span class="section-count" data-section-count="phase-6">...</span>
+          </div>
+          <div class="feature-list">
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F17</span><span class="feature-name">Playwright E2E Testing, Security &amp; Performance Audit (Vercel Staging)</span></div>
+                <span class="dep-list">Deps: F12, F13, F15, F16</span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="todo">
+                  <span class="box box-todo"></span>
+                  <div class="item-body">
+                    <span class="item-title">End-to-end Playwright suite (INR/USD flows, Sankalp booking, GST invoice download, Admin ops)</span>
+                    <span class="item-note">Run against Vercel Staging alongside Lighthouse (&gt;90) and OWASP header/webhook security checks.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="feature-box">
+              <div class="feature-head">
+                <div><span class="feature-id">F18</span><span class="feature-name">Bluehost VPS Provisioning, DNS Cutover &amp; Go-Live</span></div>
+                <span class="dep-list">Deps: F17 · <span class="badge badge-deferred" style="margin-left:4px;">Deferred</span></span>
+              </div>
+              <ul class="checklist">
+                <li class="check-item" data-status="deferred">
+                  <span class="box box-deferred">&#9208;</span>
+                  <div class="item-body">
+                    <span class="item-title">Ubuntu VPS hardening, Docker Compose rollout, Cloudflare WAF, R2 backup restore drill &amp; DNS cutover</span>
+                    <span class="item-note">Intentionally skipped for now — revisit only after local + Vercel Staging E2E testing passes.</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- SECTION 4: ACTIVITY & MILESTONE LOG                       -->
+      <!-- ========================================================= -->
+      <section id="milestone-log">
+        <div class="section-head">
+          <div>
+            <div class="section-eyebrow">Section 04</div>
+            <h2>Activity &amp; Milestone Log</h2>
+          </div>
+          <span class="section-count">Chronological Record</span>
+        </div>
+
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th style="width:140px;">Date</th>
+              <th style="width:160px;">Area</th>
+              <th>Milestone &amp; Verification Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2026-12-28</td>
+              <td><strong>Project Charter</strong></td>
+              <td>Completed architecture blueprint (<code>vidhividhan-project-charter.html</code>) choosing Option A with 4 Day-1 Guardrails for optional Option E (Payload CMS 3.0) evolution.</td>
+            </tr>
+            <tr>
+              <td>2026-12-28</td>
+              <td><strong>Phase 0 Scaffold</strong></td>
+              <td>Scaffolded <code>vidhividhan-web</code> (F01–F04): Next.js 15, Tailwind v4 Sacred Modern design system, Drizzle <code>commerce</code> schema, Better Auth + RBAC, R2 &amp; Resend adapters, Vitest tests, Docker &amp; CI configs.</td>
+            </tr>
+            <tr>
+              <td>2026-12-28</td>
+              <td><strong>Phase 0 Verification</strong></td>
+              <td>Ran <code>pnpm install</code>, fixed Windows <code>output: "standalone"</code> symlink EPERM in <code>next.config.ts</code>; verified <code>typecheck</code> (0 errors), <code>lint</code> (0 warnings), <code>test</code> (6/6), <code>build</code>, and live HTTP route/security/RBAC probes.</td>
+            </tr>
+            <tr>
+              <td>2026-12-29</td>
+              <td><strong>Neon PostgreSQL</strong></td>
+              <td>Linked Neon project <code>round-hall-69576705</code> (AWS US-East-1) via <code>neon init</code>, installed Neon MCP &amp; 7 skills, pushed Drizzle <code>commerce</code> schema (5 tables), verified <code>/api/health</code> DB ping at 33 ms.</td>
+            </tr>
+            <tr>
+              <td>2026-12-29</td>
+              <td><strong>Upstash Redis</strong></td>
+              <td>Installed Upstash MCP &amp; 15 skills, provisioned free <code>vidhividhan-dev</code> Redis DB in <code>us-east-1</code>, updated <code>.env.local</code>, verified <code>/api/health</code> with <code>cache.mode: "upstash"</code> (65 ms).</td>
+            </tr>
+            <tr>
+              <td>2026-12-29</td>
+              <td><strong>Resend Email</strong></td>
+              <td>Installed Resend MCP &amp; 5 skills, created <code>mail.vidhividhan.com</code> (Bluehost DNS deferred), created scoped sending key <code>vidhividhan-dev</code> in <code>.env.local</code>, added idempotency + retry backoff, verified live OTP delivery (<code>01a2c315-604c-7dd9-b81a-a43634cfbc7a</code>) &amp; Better Auth OTP flow.</td>
+            </tr>
+            <tr>
+              <td>2026-12-29</td>
+              <td><strong>Delivery Scope</strong></td>
+              <td>Confirmed Bluehost DNS/VPS deferred for now; focus on local dev + Vercel Staging E2E testing. Created this live tracker document.</td>
+            </tr>
+            <tr>
+              <td>2026-12-29</td>
+              <td><strong>Google OAuth</strong></td>
+              <td>Configured Google Cloud OAuth 2.0 Web Client in <code>.env.local</code>; verified "Continue with Google" renders on <code>/login</code> and <code>POST /api/auth/sign-in/social</code> returns valid <code>accounts.google.com</code> redirect to <code>http://localhost:3000/api/auth/callback/google</code>.</td>
+            </tr>
+            <tr>
+              <td>2026-12-29</td>
+              <td><strong>Cloudflare R2</strong></td>
+              <td>Provisioned <code>vidhividhan-media</code> bucket with public dev URL &amp; Account API token in <code>.env.local</code>; verified live presigned <code>PUT</code> (200), public WebP <code>GET</code> (200, 38/38 bytes), and <code>deleteObject</code> cleanup.</td>
+            </tr>
+            <tr>
+              <td>2026-12-29</td>
+              <td><strong>Local Auth &amp; RBAC</strong></td>
+              <td>Completed live browser smoke test on <code>localhost:3000</code>: verified Google OAuth sign-in into Neon <code>commerce."user"</code>, added on-page Access Restricted banner for unauthorized <code>/admin</code> attempts, fixed <code>pg</code> SSL deprecation warning, and promoted admin account for <code>/admin</code> verification.</td>
+            </tr>
+            <tr>
+              <td>2026-12-29</td>
+              <td><strong>GitHub &amp; Vercel</strong></td>
+              <td>Pushed <code>main</code> &amp; <code>staging</code> to <code>flyingfalcon99/vidhividhan-web</code> (<code>f9b0943</code>) and deployed live staging at <code>https://vidhividhan-web.vercel.app</code>. Verified Edge Geo-IP (<code>vv_currency=USD</code>), Neon DB (53–79 ms), Upstash Redis (36–40 ms), HTTPS <code>__Secure-</code> cookies, and end-to-end Google OAuth sign-in &amp; <code>/admin</code> Ops access. <strong>Phase 0 (F01–F04) 100% complete!</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      function computeStats() {
+        const allItems = Array.from(document.querySelectorAll(".check-item"));
+        const done = allItems.filter((el) => el.dataset.status === "done").length;
+        const todo = allItems.filter((el) => el.dataset.status === "todo").length;
+        const deferred = allItems.filter((el) => el.dataset.status === "deferred").length;
+        const activeTotal = done + todo;
+        const pct = activeTotal ? Math.round((done / activeTotal) * 100) : 0;
+
+        document.getElementById("kpi-overall-pct").textContent = pct + "%";
+        document.getElementById("kpi-overall-sub").textContent = `${done} of ${activeTotal} active items done`;
+        document.getElementById("kpi-overall-bar").style.width = pct + "%";
+        document.getElementById("kpi-def-val").textContent = String(deferred);
+
+        // Per-section counts & nav badges
+        document.querySelectorAll("[data-track-section]").forEach((sec) => {
+          const key = sec.dataset.trackSection;
+          const items = Array.from(sec.querySelectorAll(".check-item"));
+          const sDone = items.filter((el) => el.dataset.status === "done").length;
+          const sTodo = items.filter((el) => el.dataset.status === "todo").length;
+          const sDef = items.filter((el) => el.dataset.status === "deferred").length;
+          const sActive = sDone + sTodo;
+
+          const countEl = document.querySelector(`[data-section-count="${key}"]`);
+          if (countEl) {
+            countEl.textContent = `${sDone}/${sActive} active done` + (sDef ? ` · ${sDef} deferred` : "");
+          }
+
+          const navEl = document.querySelector(`[data-nav-count="${key}"]`);
+          if (navEl) {
+            navEl.textContent = `${sDone}/${sActive}`;
+            navEl.classList.remove("done", "wip");
+            if (sActive > 0 && sDone === sActive) navEl.classList.add("done");
+            else if (sDone > 0) navEl.classList.add("wip");
+          }
+
+          if (key === "external-deps") {
+            document.getElementById("kpi-deps-val").textContent = `${sDone}/${sActive}`;
+          }
+          if (key === "phase-0") {
+            const p0Pct = sActive ? Math.round((sDone / sActive) * 100) : 0;
+            document.getElementById("kpi-p0-val").textContent = p0Pct + "%";
+            document.getElementById("kpi-p0-sub").textContent = `${sDone} of ${sActive} Phase 0 checks done`;
+          }
+        });
+      }
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const filter = btn.dataset.filter;
+          document.querySelectorAll(".check-item").forEach((item) => {
+            const match = filter === "all" || item.dataset.status === filter;
+            item.classList.toggle("hidden-by-filter", !match);
+          });
+        });
+      });
+
+      computeStats();
+    })();
+  </script>
+</body>
+</html>
