@@ -3,6 +3,7 @@ import { ArrowRight, Clock, Globe, MapPin, Star, Truck, Video } from "lucide-rea
 import { Badge } from "@/components/ui/badge";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { CatalogArtwork } from "@/components/catalog/catalog-artwork";
+import { WishlistButton } from "@/components/cart/wishlist-button";
 import { cn, type SupportedCurrency } from "@/lib/utils";
 import {
   formatRating,
@@ -15,6 +16,7 @@ import {
 export interface CatalogCardProps {
   item: CatalogItemSummary;
   currency: SupportedCurrency;
+  inrPerUsd?: number;
   className?: string;
 }
 
@@ -77,7 +79,7 @@ function getMetadataChip(item: CatalogItemSummary): {
   return null;
 }
 
-export function CatalogCard({ item, currency, className }: CatalogCardProps) {
+export function CatalogCard({ item, currency, inrPerUsd, className }: CatalogCardProps) {
   const href = getCatalogItemHref(item.archetype, item.slug);
   const metaChip = getMetadataChip(item);
   const lifeGoalLabel = item.lifeGoal ? LIFE_GOAL_LABELS[item.lifeGoal] : null;
@@ -108,6 +110,9 @@ export function CatalogCard({ item, currency, className }: CatalogCardProps) {
             </Badge>
           </div>
         ) : null}
+        <div className="absolute top-3 right-3 z-10">
+          <WishlistButton itemId={item.id} size="sm" />
+        </div>
       </CatalogArtwork>
 
       <div className="flex flex-1 flex-col p-5">
@@ -156,6 +161,7 @@ export function CatalogCard({ item, currency, className }: CatalogCardProps) {
               priceInrPaise={item.basePriceInrPaise}
               priceUsdCents={item.basePriceUsdCents}
               currency={currency}
+              inrPerUsd={inrPerUsd}
               prefix="From"
               size="sm"
             />

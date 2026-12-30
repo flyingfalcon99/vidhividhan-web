@@ -1,9 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { CalendarCheck, Check, Clock, PackageCheck, ShoppingBag, Sparkles } from "lucide-react";
+import {
+  CalendarCheck,
+  Check,
+  Clock,
+  Loader2,
+  PackageCheck,
+  ShoppingBag,
+  Sparkles,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/components/cart/cart-provider";
+import { WishlistButton } from "@/components/cart/wishlist-button";
 import { PriceDisplay } from "@/components/shared/price-display";
 import { cn, type SupportedCurrency } from "@/lib/utils";
 import type { CatalogArchetype, CatalogVariantDto } from "@/modules/catalog/catalog.types";
@@ -64,8 +74,13 @@ export function VariantSelector({
     [variants]
   );
 
+  const { addItem } = useCart();
   const [selectedId, setSelectedId] = React.useState<string | null>(defaultVariant?.id ?? null);
-  const [confirmedTier, setConfirmedTier] = React.useState<string | null>(null);
+  const [adding, setAdding] = React.useState(false);
+  const [cartFeedback, setCartFeedback] = React.useState<{
+    type: "ok" | "error";
+    message: string;
+  } | null>(null);
 
   const selectedVariant = variants.find((v) => v.id === selectedId) ?? defaultVariant;
 
@@ -82,12 +97,33 @@ export function VariantSelector({
 
   const handleSelect = (variantId: string) => {
     setSelectedId(variantId);
-    setConfirmedTier(null);
+    setCartFeedback(null);
   };
 
-  const handleCtaClick = () => {
-    if (isOutOfStock) return;
-    setConfirmedTier(selectedVariant.name);
+  const handleCtaClick = async () => {
+    if (isOutOfStock || adding) return;
+    setAdding(true);
+    setCartFeedback(null);
+    try {
+      const result = await addItem({
+        itemId: selectedVariant.itemId,
+        variantId: selectedVariant.id,
+        quantity: 1,
+      });
+      if (result.ok) {
+        setCartFeedback({
+          type: "ok",
+          message: `Added "${selectedVariant.name}" for ${itemTitle} to your cart.`,
+        });
+      } else {
+        setCartFeedback({
+          type: "error",
+          message: result.error ?? "Could not add item to cart. Please try again.",
+        });
+      }
+    } finally {
+      setAdding(false);
+    }
   };
 
   return (
@@ -232,36 +268,42 @@ export function VariantSelector({
       </div>
 
       {/* Primary CTA */}
-      <div className="mt-5">
-        <Button
-          type="button"
-          variant="primary"
-          size="lg"
-          disabled={isOutOfStock}
-          onClick={handleCtaClick}
-          className="w-full"
-        >
-          {ctaConfig.icon === "ritual" ? <Sparkles className="h-4 w-4" /> : null}
-          {ctaConfig.icon === "consultation" ? <CalendarCheck className="h-4 w-4" /> : null}
-          {ctaConfig.icon === "shop" ? <ShoppingBag className="h-4 w-4" /> : null}
-          {isOutOfStock ? "Currently Out of Stock" : ctaConfig.label}
-        </Button>
+      <div className="mt-5 space-y-2.5">
+        <div className="flex items-center gap-2.5">
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            disabled={isOutOfStock || adding}
+            onClick={() => void handleCtaClick()}
+            className="flex-1"
+          >
+            {adding ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : ctaConfig.icon === "ritual" ? (
+              <Sparkles className="h-4 w-4" />
+            ) : ctaConfig.icon === "consultation" ? (
+              <CalendarCheck className="h-4 w-4" />
+            ) : (
+              <ShoppingBag className="h-4 w-4" />
+            )}
+            {isOutOfStock ? "Currently Out of Stock" : adding ? "Adding..." : ctaConfig.label}
+          </Button>
+          <WishlistButton itemId={selectedVariant.itemId} size="md" />
+        </div>
 
-        {/* Friendly Phase-2 preview confirmation note */}
-        {confirmedTier ? (
+        {cartFeedback ? (
           <div
             role="status"
             aria-live="polite"
-            className="mt-3.5 rounded-xl border border-teal-trust/25 bg-teal-soft px-4 py-3 text-xs leading-relaxed text-teal-trust"
+            className={cn(
+              "rounded-xl border px-4 py-3 text-xs leading-relaxed font-medium",
+              cartFeedback.type === "ok"
+                ? "border-teal-trust/25 bg-teal-soft text-teal-trust"
+                : "border-red-200 bg-red-50 text-red-700"
+            )}
           >
-            <p className="font-semibold">
-              Selected {confirmedTier} — Checkout &amp; Sankalp intake opens in Phase 2
-            </p>
-            <p className="mt-1 text-teal-trust/85">
-              Your selection for <span className="font-medium">{itemTitle}</span> is ready. Razorpay
-              / Stripe checkout, Sankalp gotra details, and slot scheduling arrive in the upcoming
-              Phase 2 release.
-            </p>
+            {cartFeedback.message}
           </div>
         ) : null}
       </div>

@@ -31,6 +31,12 @@ const serverEnvSchema = z.object({
   R2_BUCKET_NAME: z.preprocess(emptyToUndefined, z.string().default("vidhividhan-media")),
   R2_PUBLIC_URL: z.string().optional().default(""),
   CRON_SECRET: z.string().optional().default(""),
+  EXCHANGERATE_API_KEY: z.string().optional().default(""),
+  RAZORPAY_KEY_ID: z.string().optional().default(""),
+  RAZORPAY_KEY_SECRET: z.string().optional().default(""),
+  RAZORPAY_WEBHOOK_SECRET: z.string().optional().default(""),
+  NEXT_PUBLIC_RAZORPAY_KEY_ID: z.string().optional().default(""),
+  SELLER_STATE_CODE: z.preprocess(emptyToUndefined, z.string().default("HR")),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -56,4 +62,9 @@ export function isGoogleOAuthConfigured(): boolean {
 export function isR2Configured(): boolean {
   const env = getEnv();
   return Boolean(env.R2_ACCOUNT_ID && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY);
+}
+
+export function isRazorpayConfigured(): boolean {
+  const env = getEnv();
+  return Boolean(env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET);
 }

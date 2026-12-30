@@ -35,6 +35,7 @@ export interface CatalogDetailViewProps {
   item: CatalogItemDetail;
   related: CatalogItemSummary[];
   currency: SupportedCurrency;
+  inrPerUsd?: number;
 }
 
 function getSectionLabel(archetype: CatalogItemDetail["archetype"]): string {
@@ -48,7 +49,7 @@ function getSectionLabel(archetype: CatalogItemDetail["archetype"]): string {
   }
 }
 
-export function CatalogDetailView({ item, related, currency }: CatalogDetailViewProps) {
+export function CatalogDetailView({ item, related, currency, inrPerUsd }: CatalogDetailViewProps) {
   const sectionHref = getArchetypeRouteBase(item.archetype);
   const sectionLabel = getSectionLabel(item.archetype);
   const meta = item.archetypeMeta;
@@ -282,6 +283,7 @@ export function CatalogDetailView({ item, related, currency }: CatalogDetailView
               variants={item.variants}
               archetype={item.archetype}
               currency={currency}
+              inrPerUsd={inrPerUsd}
               itemTitle={item.title}
             />
           </Card>
@@ -322,7 +324,7 @@ export function CatalogDetailView({ item, related, currency }: CatalogDetailView
           </div>
           <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((rel) => (
-              <CatalogCard key={rel.id} item={rel} currency={currency} />
+              <CatalogCard key={rel.id} item={rel} currency={currency} inrPerUsd={inrPerUsd} />
             ))}
           </div>
         </section>

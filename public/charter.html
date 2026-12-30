@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vidhividhan 2.0 — Project Charter, Architecture & Deployment Blueprint</title>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f4efe8;
+      --surface-tint: #fff8ee;
+      --ink: #181c2e;
+      --ink-muted: #4b5268;
+      --ink-subtle: #6e758d;
+      --border: #e5dfd5;
+      --border-strong: #d3c9b9;
+      --brand: #b85314;
+      --brand-light: #e67e22;
+      --brand-bg: #fff2e6;
+      --accent: #0f766e;
+      --accent-bg: #ecfdf5;
+      --indigo: #2e3a8c;
+      --indigo-bg: #eef2ff;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #a16207;
+      --warn-bg: #fefce8;
+      --code-bg: #131726;
+      --code-fg: #e6eaf5;
+      --shadow-sm: 0 1px 2px rgba(24, 28, 46, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 28, 46, 0.07);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --sidebar-w: 272px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 15px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: #141829;
+      color: #d6dbea;
+      padding: 24px 18px 32px;
+      border-right: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .brand-block {
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .brand-eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #f3a65d;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.35rem;
+      color: #ffffff;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.8rem;
+      color: #9ba5c2;
+      margin-top: 4px;
+    }
+
+    .toc {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .toc-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #7d88a8;
+      font-weight: 700;
+      padding: 8px 10px 4px;
+    }
+
+    .toc a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      color: #c5cde2;
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+
+    .toc a .num {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 0.72rem;
+      color: #7d88a8;
+      width: 22px;
+      flex-shrink: 0;
+    }
+
+    .toc a:hover {
+      background: rgba(255,255,255,0.07);
+      color: #ffffff;
+    }
+
+    .toc a.active {
+      background: rgba(230, 126, 34, 0.18);
+      color: #ffd3a8;
+      font-weight: 600;
+    }
+
+    .toc a.active .num {
+      color: #f3a65d;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-print {
+      background: rgba(255,255,255,0.09);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-print:hover {
+      background: rgba(230, 126, 34, 0.3);
+      border-color: rgba(243, 166, 93, 0.6);
+    }
+
+    /* Main Content */
+    .main {
+      padding: 36px 48px 80px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #161b2e 0%, #242240 55%, #4a2511 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 38px 40px 34px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -80px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(230, 126, 34, 0.28) 0%, rgba(230, 126, 34, 0) 70%);
+      pointer-events: none;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .pill-hero {
+      background: rgba(255,255,255,0.12);
+      color: #f7dfc8;
+      border: 1px solid rgba(255,255,255,0.16);
+    }
+
+    .pill-hero.highlight {
+      background: rgba(230, 126, 34, 0.26);
+      color: #ffddba;
+      border-color: rgba(243, 166, 93, 0.45);
+    }
+
+    .hero h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 2.25rem;
+      line-height: 1.18;
+      font-weight: 700;
+      margin-bottom: 12px;
+      max-width: 780px;
+    }
+
+    .hero p.lead {
+      font-size: 1.02rem;
+      color: #d3d8ea;
+      max-width: 780px;
+      margin-bottom: 24px;
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .meta-k {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #a6b0cd;
+      font-weight: 600;
+    }
+
+    .meta-v {
+      font-size: 0.9rem;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    /* Sections */
+    section {
+      margin-bottom: 44px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 20px;
+    }
+
+    .section-kicker {
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--brand);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.62rem;
+      color: var(--ink);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin: 22px 0 10px;
+    }
+
+    h4 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    p {
+      color: var(--ink-muted);
+      margin-bottom: 12px;
+    }
+
+    ul, ol {
+      color: var(--ink-muted);
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+
+    li {
+      margin-bottom: 5px;
+    }
+
+    strong {
+      color: var(--ink);
+    }
+
+    code {
+      font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      color: #7c2d12;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card + .card {
+      margin-top: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    /* KPI Strip */
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      border-top: 3px solid var(--brand);
+    }
+
+    .kpi-card.green { border-top-color: var(--accent); }
+    .kpi-card.indigo { border-top-color: var(--indigo); }
+    .kpi-card.danger { border-top-color: var(--danger); }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-subtle);
+      font-weight: 700;
+    }
+
+    .kpi-val {
+      font-size: 1.48rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 4px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-delta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* Callouts */
+    .callout {
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      margin: 16px 0;
+      border-left: 4px solid var(--brand);
+      background: var(--brand-bg);
+      font-size: 0.92rem;
+    }
+
+    .callout.teal {
+      border-left-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .callout.indigo {
+      border-left-color: var(--indigo);
+      background: var(--indigo-bg);
+    }
+
+    .callout.warn {
+      border-left-color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+      font-size: 0.92rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    .badge-rec { background: var(--accent-bg); color: var(--accent); border: 1px solid #a7f3d0; }
+    .badge-alt { background: var(--indigo-bg); color: var(--indigo); border: 1px solid #c7d2fe; }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .badge-brand { background: var(--brand-bg); color: var(--brand); border: 1px solid #fed7aa; }
+    .badge-neutral { background: var(--surface-alt); color: var(--ink-muted); border: 1px solid var(--border); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      margin: 14px 0 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      text-align: left;
+    }
+
+    thead th {
+      background: #f6f2ec;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--ink-muted);
+      vertical-align: top;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.rec-row {
+      background: #f5fbf9;
+    }
+
+    tbody tr:hover {
+      background: #fcfaf7;
+    }
+
+    tbody tr.rec-row:hover {
+      background: #ecf8f4;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--brand);
+      color: var(--brand);
+    }
+
+    .tab-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Pros / Cons Lists */
+    .pros-cons {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .pros-box, .cons-box {
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+    }
+
+    .pros-box {
+      background: var(--accent-bg);
+      border: 1px solid #b7e4d8;
+    }
+
+    .cons-box {
+      background: var(--danger-bg);
+      border: 1px solid #f7c7c7;
+    }
+
+    .pros-box h4 { color: #0b5c55; }
+    .cons-box h4 { color: #991b1b; }
+
+    /* Code / Directory Tree Block */
+    .tree-wrap {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+      font-size: 0.82rem;
+      line-height: 1.58;
+      box-shadow: var(--shadow-md);
+    }
+
+    .tree-wrap .dir { color: #7dd3fc; font-weight: 700; }
+    .tree-wrap .file { color: #e2e8f0; }
+    .tree-wrap .cmt { color: #94a3b8; font-style: italic; }
+    .tree-wrap .hl { color: #fbbf24; font-weight: 700; }
+
+    /* Diagrams */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin: 16px 0 20px;
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+
+    .diagram-caption {
+      font-size: 0.8rem;
+      color: var(--ink-subtle);
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    /* Cost Scenario Selector */
+    .scenario-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .cost-total-pill {
+      background: #141829;
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .cost-total-pill span {
+      color: #f3a65d;
+      font-size: 1.15rem;
+      margin-left: 6px;
+    }
+
+    /* Feature Phase Filter */
+    .phase-chip {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .phase-chip.active {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+
+    .dep-tag {
+      display: inline-block;
+      font-family: 'JetBrains Mono', Consolas, monospace;
+      font-size: 0.72rem;
+      background: var(--indigo-bg);
+      color: var(--indigo);
+      border: 1px solid #c7d2fe;
+      border-radius: 4px;
+      padding: 1px 6px;
+      margin: 1px 2px 1px 0;
+    }
+
+    .dep-tag.none {
+      background: var(--surface-alt);
+      color: var(--ink-subtle);
+      border-color: var(--border);
+    }
+
+    /* Sign-off Checklist */
+    .decision-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      margin-bottom: 10px;
+    }
+
+    .decision-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+      .main { padding: 24px 18px 60px; }
+      .meta-grid, .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-3, .grid-2, .pros-cons { grid-template-columns: 1fr; }
+    }
+
+    /* Print */
+    @media print {
+      .sidebar, .btn-print, .tabs, .scenario-bar .tabs, #phase-filters { display: none !important; }
+      .shell { grid-template-columns: 1fr; }
+      .main { padding: 0; max-width: 100%; }
+      .tab-panel { display: block !important; margin-bottom: 16px; }
+      .card, .table-wrap, .diagram-box { box-shadow: none; break-inside: avoid; }
+      .hero { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- Sticky Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-block">
+        <div class="brand-eyebrow">Project Charter &amp; Architecture</div>
+        <div class="brand-title">Vidhividhan 2.0</div>
+        <div class="brand-sub">Modern Web Portal Re-Platforming Blueprint</div>
+      </div>
+
+      <nav class="toc" aria-label="Charter Sections">
+        <div class="toc-label">Charter Contents</div>
+        <a href="#executive-summary" class="active"><span class="num">01</span>Executive Summary</a>
+        <a href="#tech-stack"><span class="num">02</span>Tech Stack &amp; Variations</a>
+        <a href="#cost-analysis"><span class="num">03</span>APIs, Services &amp; Cost</a>
+        <a href="#directory-structure"><span class="num">04</span>Directory Structure</a>
+        <a href="#deployment-backup"><span class="num">05</span>Deployment &amp; Backups</a>
+        <a href="#repo-strategy"><span class="num">06</span>Code Repo &amp; CI/CD</a>
+        <a href="#feature-roadmap"><span class="num">07</span>Features &amp; Dependencies</a>
+        <a href="#risk-signoff"><span class="num">08</span>Risk Matrix &amp; Sign-Off</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a class="btn-print" style="text-decoration:none;text-align:center;" href="/tracker.html">Live Milestone Tracker</a>
+        <a class="btn-print" style="text-decoration:none;text-align:center;" href="/">Open Vidhividhan Storefront</a>
+        <button class="btn-print" onclick="window.print()">Print / Save as PDF</button>
+        <div style="font-size: 0.72rem; color: #7d88a8; text-align: center;">
+          Version 1.1 · Dec 28, 2026<br/>Target: vidhividhan.com
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Hero Banner -->
+      <header class="hero">
+        <div class="hero-badges">
+          <span class="pill pill-hero highlight">CHARTER v1.1 · PRE-IMPLEMENTATION</span>
+          <span class="pill pill-hero">Next.js · React · Tailwind · PostgreSQL</span>
+          <span class="pill pill-hero">Vercel Dev/Staging → Bluehost VPS Prod</span>
+        </div>
+        <h1>Vidhividhan 2.0: Modern Web Portal Project Charter &amp; Technical Blueprint</h1>
+        <p class="lead">
+          A complete architectural rebuild of <strong>vidhividhan.com</strong> — replacing the legacy WordPress / WooCommerce / PHP monolith with a fast, modular, multi-currency commerce and Vedic ritual booking platform engineered for predictable scaling, low operating cost, and full data ownership.
+        </p>
+        <div class="meta-grid">
+          <div class="meta-item">
+            <span class="meta-k">Sponsor / Platform</span>
+            <span class="meta-v">Vidhividhan (Evexta Innovations)</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-k">Legacy Reference Backup</span>
+            <span class="meta-v">local-setup-nov22-2026</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-k">Target Markets</span>
+            <span class="meta-v">India (INR + GST) &amp; Global (USD)</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-k">Charter Date</span>
+            <span class="meta-v">December 28, 2026</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 01. EXECUTIVE SUMMARY -->
+      <section id="executive-summary">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 01</span>
+            <h2>Executive Summary &amp; Case for Re-Platforming</h2>
+          </div>
+          <span class="badge badge-brand">Charter Scope</span>
+        </div>
+
+        <p>
+          <strong>Vidhividhan</strong> bridges traditional Vedic spirituality with modern digital convenience — serving devotees in India and worldwide with <strong>Online &amp; Temple Poojas</strong> (by life goal, dosh nivaran, and festivals), <strong>Homams &amp; Anushthans</strong>, <strong>Astrology &amp; Kundali Consultations</strong>, <strong>Vastu Guidance</strong>, <strong>Purohit Bookings</strong>, and an e-commerce <strong>Pooja Samagri Shop</strong>.
+        </p>
+        <p>
+          The existing WordPress 7.1.5 + WooCommerce 11.3 + Elementor + WoodMart installation (30 active plugins on Apache/PHP/MySQL) suffered chronic stability, memory, and scaling failures documented in the Nov 22, 2026 forensic audit (<code>VV-findings-claude-2026-11-22.md</code>). Rather than patching fragile third-party PHP plugins indefinitely, this charter defines a clean-slate modern implementation that reuses verified brand assets, product data, and SEO equity from the local backup while eliminating every structural bottleneck.
+        </p>
+
+        <div class="grid-4" style="margin: 18px 0;">
+          <div class="kpi-card danger">
+            <div class="kpi-label">Legacy Frontend Bloat</div>
+            <div class="kpi-val">201 Assets</div>
+            <div class="kpi-delta">87 JS + 114 CSS files per homepage → Target: <strong>&lt; 10 bundled assets</strong></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Legacy Currency Penalty</div>
+            <div class="kpi-val">2–3 PHP Boots</div>
+            <div class="kpi-delta">WOOCS AJAX + 29,981 DB rows → Target: <strong>0 DB writes, &lt;5 ms edge</strong></div>
+          </div>
+          <div class="kpi-card indigo">
+            <div class="kpi-label">Server Memory Profile</div>
+            <div class="kpi-val">3 GB+ Swap</div>
+            <div class="kpi-delta">125 Apache prefork procs → Target: <strong>&lt; 650 MB total Docker RAM</strong></div>
+          </div>
+          <div class="kpi-card green">
+            <div class="kpi-label">Dev &amp; Launch API Cost</div>
+            <div class="kpi-val">$0 / mo</div>
+            <div class="kpi-delta">Free dev tiers for FX, Email, Auth, R2, CI/CD &amp; Vercel Staging</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h4>Core Business Goals</h4>
+            <ul>
+              <li><strong>Unified Commerce + Ritual Booking:</strong> Support physical Pooja Samagri SKUs alongside date/slot/sankalp-driven Online Poojas, Anushthans, and Astrology/Vastu consultations in one seamless checkout.</li>
+              <li><strong>Frictionless INR &amp; USD Experience:</strong> Automatic Geo-IP currency detection (India → INR, International → USD) with zero cache busting, zero DB bloat, and optional manual USD pricing overrides.</li>
+              <li><strong>Automated Indian GST &amp; Global Receipts:</strong> Native server-side PDF tax invoices (CGST/SGST/IGST + HSN/SAC codes) without slow third-party vendor plugins.</li>
+              <li><strong>Festival Surge Resilience:</strong> Effortlessly absorb 10× traffic spikes during Diwali, Navratri, Mahashivratri, and Shravan campaigns with edge caching and lightweight Node containers.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>Reuse from Local Backup (<code>local-setup-nov22-2026</code>)</h4>
+            <ul>
+              <li><strong>Media Library:</strong> Extract high-resolution product, deity, puja, and banner images from <code>wp-content/uploads/</code>; batch-convert to WebP/AVIF and upload to Cloudflare R2.</li>
+              <li><strong>Catalog &amp; Variations:</strong> Scripted ETL export from the MySQL dump (products, variations, categories, INR/USD prices, FAQs, descriptions) into clean PostgreSQL tables.</li>
+              <li><strong>SEO Equity Preservation:</strong> Export all existing published URL slugs (<code>/product/...</code>, <code>/product-category/...</code>, blogs, festival pages) to generate a deterministic 301 redirect map.</li>
+              <li><strong>Domain Workflows:</strong> Port proven custom booking fields (Sankalp name, Gotra, birth date/time/place for astrology) from existing CF7 / Code Snippets into type-safe Zod forms.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. TECH STACK & VARIATIONS -->
+      <section id="tech-stack">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 02</span>
+            <h2>Technology Stack, Architecture &amp; Variations</h2>
+          </div>
+          <span class="badge badge-rec">Recommended: Modular Next.js Monolith</span>
+        </div>
+
+        <p>
+          To satisfy both <strong>zero-friction Vercel development/staging</strong> and <strong>cost-efficient, portable production deployment on Bluehost VPS</strong>, the architecture must avoid proprietary cloud lock-in. A containerized <strong>Next.js App Router (Standalone Output)</strong> paired with <strong>PostgreSQL + Drizzle ORM + Redis</strong> gives us a single unified TypeScript codebase that deploys identically to Vercel (during development) and Docker on Bluehost VPS (in production).
+        </p>
+
+        <!-- Core Stack Selection Table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Layer</th>
+                <th>Recommended Choice</th>
+                <th>Why Chosen for Vidhividhan</th>
+                <th>Legacy Pain Eliminated</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="rec-row">
+                <td><strong>Web Framework</strong></td>
+                <td><strong>Next.js 15/16 (App Router)</strong><br/>React 19 + TypeScript 5</td>
+                <td>Server Components (RSC) keep client JS tiny; ISR + On-Demand Revalidation serve puja/shop pages in &lt;20 ms; <code>output: 'standalone'</code> builds a lean Docker image for VPS while supporting 1-click Vercel previews.</td>
+                <td>Eliminates PHP boot per request (383 DB queries), Elementor bloat, and 87 homepage scripts.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Styling &amp; UI</strong></td>
+                <td><strong>Tailwind CSS v4</strong> + <strong>shadcn/ui</strong> (Radix) + Lucide</td>
+                <td>Design tokens compiled into a single ~20 KB CSS bundle. Accessible dialogs, drawers, calendars, and date-pickers owned directly in our repo with zero runtime CSS-in-JS cost.</td>
+                <td>Replaces WoodMart + Elementor's 114 CSS stylesheets and editor Safe Mode breakages.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Database &amp; ORM</strong></td>
+                <td><strong>PostgreSQL 16/17</strong> + <strong>Drizzle ORM</strong></td>
+                <td>ACID compliance for orders, inventory, booking slots, and GST ledger. Drizzle is pure TypeScript, ultra-fast, lightweight (no Prisma binary bloat), and generates clean SQL migrations.</td>
+                <td>Replaces unindexed <code>wp_options</code> / <code>wp_postmeta</code> key-value sprawl (29,981 rows).</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Cache &amp; Rate Limit</strong></td>
+                <td><strong>Redis 7</strong> (Upstash Dev / Docker Prod)</td>
+                <td>Sub-millisecond cache for FX rates, session rate-limits, cart tokens, and Next.js ISR shared cache. Prevents bot spikes from hitting PostgreSQL.</td>
+                <td>Fixes missing object cache, APCu Manager fatals, and uncached AJAX storms.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Auth &amp; RBAC</strong></td>
+                <td><strong>Better Auth</strong> (Self-Hosted TS)</td>
+                <td>Zero per-user SaaS billing, stores users/sessions in our PostgreSQL DB, native Email OTP / Magic Link / Google OAuth / 2FA and role-based access (Customer, Pandit, Astrologer, Manager, Admin).</td>
+                <td>Eliminates WordPress <code>xmlrpc</code> / login brute-force surface and third-party auth vendor lock-in.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Forms &amp; Validation</strong></td>
+                <td><strong>Zod</strong> + <strong>React Hook Form</strong></td>
+                <td>Shared client + server schema validation for Sankalp details, birth charts, checkout addresses, and admin inputs.</td>
+                <td>Replaces Contact Form 7 + Ultimate Addons PSR/Log conflicts and FTP filesystem fatals.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>GST PDF Invoicing</strong></td>
+                <td><strong>@react-pdf/renderer</strong> (Server-Side)</td>
+                <td>Generates branded Indian GST (CGST/SGST/IGST) and USD export invoices natively in &lt;150 ms; archives immutable PDFs to Cloudflare R2.</td>
+                <td>Eliminates Webplanex GST plugin's 15-second uncached external vendor HTTP timeouts.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Rich Content / Campaigns</strong></td>
+                <td><strong>Built-in Admin CMS</strong> (Tiptap / MDX)</td>
+                <td>Lightweight admin portal to publish Puja guides, Blogs, and Festival Landing Pages (Diwali, Navratri) with instant ISR revalidation.</td>
+                <td>Replaces inactive 2.8 MB Code Snippets &amp; heavy Elementor page builder templates.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- SVG System Architecture Diagram -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 980 410" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vidhividhan 2.0 High-Level System Architecture">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b5268"/>
+              </marker>
+              <marker id="arrow-brand" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#b85314"/>
+              </marker>
+              <filter id="shadow" x="-5%" y="-5%" width="110%" height="110%">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#181c2e" flood-opacity="0.07"/>
+              </filter>
+            </defs>
+
+            <!-- Background Zone: Edge -->
+            <rect x="14" y="14" width="190" height="380" rx="12" fill="#fff8ee" stroke="#fed7aa" stroke-width="1.5"/>
+            <text x="109" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#b85314" letter-spacing="0.08em">GLOBAL EDGE &amp; USERS</text>
+
+            <!-- User Box -->
+            <rect x="30" y="58" width="158" height="72" rx="10" fill="#ffffff" stroke="#d3c9b9" filter="url(#shadow)"/>
+            <text x="109" y="84" text-anchor="middle" font-size="12" font-weight="700" fill="#181c2e">Devotees &amp; Admins</text>
+            <text x="109" y="102" text-anchor="middle" font-size="10.5" fill="#4b5268">India (INR) · Global (USD)</text>
+            <text x="109" y="117" text-anchor="middle" font-size="10" fill="#6e758d">Mobile / Desktop Browsers</text>
+
+            <!-- Cloudflare Box -->
+            <rect x="30" y="162" width="158" height="112" rx="10" fill="#ffffff" stroke="#e67e22" stroke-width="1.8" filter="url(#shadow)"/>
+            <text x="109" y="186" text-anchor="middle" font-size="12" font-weight="700" fill="#b85314">Cloudflare Edge</text>
+            <text x="109" y="204" text-anchor="middle" font-size="10" fill="#4b5268">• DNS, SSL &amp; DDoS WAF</text>
+            <text x="109" y="219" text-anchor="middle" font-size="10" fill="#4b5268">• Bot Rate Limiting</text>
+            <text x="109" y="234" text-anchor="middle" font-size="10" fill="#4b5268">• CF-IPCountry Header</text>
+            <text x="109" y="249" text-anchor="middle" font-size="10" fill="#4b5268">• Static CDN Cache</text>
+
+            <!-- R2 Box -->
+            <rect x="30" y="302" width="158" height="76" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5" filter="url(#shadow)"/>
+            <text x="109" y="326" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">Cloudflare R2</text>
+            <text x="109" y="344" text-anchor="middle" font-size="10" fill="#4b5268">WebP/AVIF Media, Invoices</text>
+            <text x="109" y="360" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">$0 Egress · Encrypted Backups</text>
+
+            <!-- Background Zone: Application Host -->
+            <rect x="234" y="14" width="468" height="380" rx="12" fill="#f4f6fc" stroke="#c7d2fe" stroke-width="1.5"/>
+            <text x="468" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#2e3a8c" letter-spacing="0.08em">BLUEHOST VPS (DOCKER) · OR VERCEL (DEV / STAGING)</text>
+
+            <!-- Reverse Proxy -->
+            <rect x="252" y="58" width="432" height="44" rx="8" fill="#181c2e"/>
+            <text x="468" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#ffffff">Caddy / Nginx Reverse Proxy (TLS · Trusted X-Forwarded-For · Gzip/Brotli)</text>
+
+            <!-- Next.js App Container -->
+            <rect x="252" y="120" width="432" height="148" rx="10" fill="#ffffff" stroke="#2e3a8c" stroke-width="1.8" filter="url(#shadow)"/>
+            <text x="468" y="143" text-anchor="middle" font-size="13" font-weight="700" fill="#181c2e">Next.js 15/16 App Router (Standalone Node 22)</text>
+
+            <!-- Internal Modules inside Next.js -->
+            <rect x="266" y="156" width="128" height="44" rx="6" fill="#eef2ff" stroke="#c7d2fe"/>
+            <text x="330" y="174" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2e3a8c">Storefront (RSC)</text>
+            <text x="330" y="189" text-anchor="middle" font-size="9.5" fill="#4b5268">Pujas · Shop · SEO ISR</text>
+
+            <rect x="404" y="156" width="128" height="44" rx="6" fill="#fff2e6" stroke="#fed7aa"/>
+            <text x="468" y="174" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b85314">Booking &amp; Cart</text>
+            <text x="468" y="189" text-anchor="middle" font-size="9.5" fill="#4b5268">Sankalp · Slots · FX</text>
+
+            <rect x="542" y="156" width="128" height="44" rx="6" fill="#ecfdf5" stroke="#a7f3d0"/>
+            <text x="606" y="174" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f766e">Admin &amp; Account</text>
+            <text x="606" y="189" text-anchor="middle" font-size="9.5" fill="#4b5268">Orders · Pandits · CMS</text>
+
+            <rect x="266" y="210" width="200" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="366" y="228" text-anchor="middle" font-size="10.5" font-weight="700" fill="#181c2e">Better Auth (RBAC &amp; Sessions)</text>
+            <text x="366" y="243" text-anchor="middle" font-size="9.5" fill="#4b5268">Google OAuth · Email OTP · Roles</text>
+
+            <rect x="476" y="210" width="194" height="44" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+            <text x="573" y="228" text-anchor="middle" font-size="10.5" font-weight="700" fill="#181c2e">Server Actions &amp; Webhooks</text>
+            <text x="573" y="243" text-anchor="middle" font-size="9.5" fill="#4b5268">Zod Validation · GST PDF Gen</text>
+
+            <!-- Data Layer inside VPS -->
+            <rect x="252" y="294" width="140" height="84" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" filter="url(#shadow)"/>
+            <text x="322" y="318" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">PostgreSQL 16</text>
+            <text x="322" y="336" text-anchor="middle" font-size="10" fill="#4b5268">Drizzle ORM Schema</text>
+            <text x="322" y="352" text-anchor="middle" font-size="9.5" fill="#6e758d">(Neon in Dev/Staging)</text>
+            <text x="322" y="366" text-anchor="middle" font-size="9.5" fill="#6e758d">ACID Orders &amp; Users</text>
+
+            <rect x="404" y="294" width="132" height="84" rx="10" fill="#ffffff" stroke="#b85314" stroke-width="1.5" filter="url(#shadow)"/>
+            <text x="470" y="318" text-anchor="middle" font-size="12" font-weight="700" fill="#b85314">Redis 7</text>
+            <text x="470" y="336" text-anchor="middle" font-size="10" fill="#4b5268">FX Rate &amp; ISR Cache</text>
+            <text x="470" y="352" text-anchor="middle" font-size="9.5" fill="#6e758d">(Upstash in Dev)</text>
+            <text x="470" y="366" text-anchor="middle" font-size="9.5" fill="#6e758d">API Rate Limits</text>
+
+            <rect x="548" y="294" width="136" height="84" rx="10" fill="#ffffff" stroke="#4b5268" stroke-width="1.5" filter="url(#shadow)"/>
+            <text x="616" y="318" text-anchor="middle" font-size="12" font-weight="700" fill="#181c2e">Cron Worker</text>
+            <text x="616" y="336" text-anchor="middle" font-size="10" fill="#4b5268">FX Sync (6h)</text>
+            <text x="616" y="352" text-anchor="middle" font-size="9.5" fill="#6e758d">Booking Reminders</text>
+            <text x="616" y="366" text-anchor="middle" font-size="9.5" fill="#6e758d">pg_dump → R2</text>
+
+            <!-- Background Zone: External APIs -->
+            <rect x="732" y="14" width="234" height="380" rx="12" fill="#f6f2ec" stroke="#d3c9b9" stroke-width="1.5"/>
+            <text x="849" y="38" text-anchor="middle" font-size="11" font-weight="700" fill="#4b5268" letter-spacing="0.08em">EXTERNAL SERVICES (ADAPTERS)</text>
+
+            <rect x="748" y="58" width="202" height="68" rx="10" fill="#ffffff" stroke="#d3c9b9" filter="url(#shadow)"/>
+            <text x="849" y="81" text-anchor="middle" font-size="11.5" font-weight="700" fill="#181c2e">Payments: Razorpay</text>
+            <text x="849" y="98" text-anchor="middle" font-size="10" fill="#4b5268">UPI · Cards · Global USD</text>
+            <text x="849" y="113" text-anchor="middle" font-size="9.5" fill="#6e758d">(Optional Stripe Adapter)</text>
+
+            <rect x="748" y="140" width="202" height="68" rx="10" fill="#ffffff" stroke="#d3c9b9" filter="url(#shadow)"/>
+            <text x="849" y="163" text-anchor="middle" font-size="11.5" font-weight="700" fill="#181c2e">Email: Resend</text>
+            <text x="849" y="180" text-anchor="middle" font-size="10" fill="#4b5268">React Email · GST Receipts</text>
+            <text x="849" y="195" text-anchor="middle" font-size="9.5" fill="#6e758d">(SES Adapter at High Scale)</text>
+
+            <rect x="748" y="222" width="202" height="68" rx="10" fill="#ffffff" stroke="#d3c9b9" filter="url(#shadow)"/>
+            <text x="849" y="245" text-anchor="middle" font-size="11.5" font-weight="700" fill="#181c2e">Currency: Frankfurter</text>
+            <text x="849" y="262" text-anchor="middle" font-size="10" fill="#4b5268">ECB Rates · 100% Free</text>
+            <text x="849" y="277" text-anchor="middle" font-size="9.5" fill="#6e758d">(ExchangeRate-API Fallback)</text>
+
+            <rect x="748" y="304" width="202" height="74" rx="10" fill="#ffffff" stroke="#d3c9b9" filter="url(#shadow)"/>
+            <text x="849" y="327" text-anchor="middle" font-size="11.5" font-weight="700" fill="#181c2e">Observability &amp; Analytics</text>
+            <text x="849" y="344" text-anchor="middle" font-size="10" fill="#4b5268">Sentry (Free Error Logs)</text>
+            <text x="849" y="360" text-anchor="middle" font-size="9.5" fill="#6e758d">Umami / Cloudflare Analytics</text>
+
+            <!-- Connectors -->
+            <line x1="109" y1="130" x2="109" y2="160" stroke="#b85314" stroke-width="2" marker-end="url(#arrow-brand)"/>
+            <line x1="109" y1="274" x2="109" y2="300" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+            <path d="M 188 212 L 222 212 L 222 80 L 250 80" fill="none" stroke="#b85314" stroke-width="2" marker-end="url(#arrow-brand)"/>
+            <line x1="468" y1="102" x2="468" y2="118" stroke="#4b5268" stroke-width="2" marker-end="url(#arrow)"/>
+            <line x1="322" y1="268" x2="322" y2="292" stroke="#4b5268" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <line x1="470" y1="268" x2="470" y2="292" stroke="#4b5268" stroke-width="1.8" marker-end="url(#arrow)"/>
+            <line x1="616" y1="292" x2="616" y2="268" stroke="#4b5268" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+            <!-- App to External APIs -->
+            <line x1="684" y1="155" x2="746" y2="92" stroke="#4b5268" stroke-width="1.6" marker-end="url(#arrow)"/>
+            <line x1="684" y1="175" x2="746" y2="174" stroke="#4b5268" stroke-width="1.6" marker-end="url(#arrow)"/>
+            <line x1="684" y1="242" x2="746" y2="256" stroke="#4b5268" stroke-width="1.6" marker-end="url(#arrow)"/>
+            <line x1="684" y1="256" x2="746" y2="338" stroke="#4b5268" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+          </svg>
+          <div class="diagram-caption">Figure 1: Vidhividhan 2.0 Target Architecture — Cloudflare Edge + Portable Next.js/Docker Core + Adapter-Isolated External APIs</div>
+        </div>
+
+        <!-- Stack Variations Interactive Tabs -->
+        <h3>Architecture Variations: Pros &amp; Cons Analysis</h3>
+        <p>Below are five modern stack variations evaluated against Vidhividhan's exact requirements (Vercel dev + Bluehost VPS prod, hybrid ritual bookings + physical shop, Indian GST, CMS/SEO/digital marketing velocity, and low ops overhead). <em>Note: Options C and D have been ruled out for this project and are retained below for architectural reference.</em></p>
+
+        <div class="tabs" data-tab-group="stack-vars">
+          <button class="tab-btn active" data-tab="var-a">Option A: Next.js + Drizzle + Custom Engine (Phase-1 Start)</button>
+          <button class="tab-btn" data-tab="var-b">Option B: Next.js + Payload CMS 3.0</button>
+          <button class="tab-btn" data-tab="var-c">Option C: Next.js + Medusa.js v2 (Ruled Out)</button>
+          <button class="tab-btn" data-tab="var-d">Option D: Astro + React Islands (Ruled Out)</button>
+          <button class="tab-btn" data-tab="var-e">Option E: Hybrid A + B (Target Evolution)</button>
+        </div>
+
+        <div id="var-a" class="tab-panel active card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h4>Option A — Next.js App Router + PostgreSQL/Drizzle + Modular Custom Commerce &amp; Booking Engine</h4>
+            <span class="badge badge-rec">Recommended Choice</span>
+          </div>
+          <p style="margin-top:8px;">
+            A single, cleanly modularized Next.js TypeScript monolith where Storefront, Puja Booking workflows (Sankalp, Gotra, preferred muhurat/date), Astrology/Vastu scheduling, Physical Samagri Shop, GST Invoicing, and Admin Dashboard share one PostgreSQL schema and deploy as one container.
+          </p>
+          <div class="pros-cons">
+            <div class="pros-box">
+              <h4>Pros</h4>
+              <ul>
+                <li><strong>Best fit for Vidhividhan's hybrid domain:</strong> Ritual bookings (date, sankalp, pandit assignment, livestream link) are first-class models, not awkward e-commerce hacks.</li>
+                <li><strong>Single deployment unit:</strong> Identical codebase runs on Vercel Free (Dev/Staging) and a single Docker container on Bluehost VPS (Prod).</li>
+                <li><strong>Lowest RAM &amp; latency:</strong> ~250–350 MB runtime RAM; zero cross-service HTTP hops.</li>
+                <li><strong>100% ownership:</strong> Zero per-seat CMS fees, zero plugin version conflicts, clean Drizzle SQL migrations.</li>
+              </ul>
+            </div>
+            <div class="cons-box">
+              <h4>Cons</h4>
+              <ul>
+                <li><strong>Upfront admin build:</strong> Order management, catalog editor, and coupon screens must be built in Phase 4 (mitigated rapidly by shadcn/ui data tables).</li>
+                <li><strong>No drag-and-drop visual page builder:</strong> Festival landing pages (e.g., Diwali) use reusable React section blocks or MDX rather than freeform Elementor dragging.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="var-b" class="tab-panel card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h4>Option B — Next.js App Router + Embedded Payload CMS 3.0 (PostgreSQL)</h4>
+            <span class="badge badge-alt">Strong Runner-Up for Heavy Content Teams</span>
+          </div>
+          <p style="margin-top:8px;">
+            Embeds open-source <strong>Payload CMS 3.0</strong> directly inside the Next.js <code>/admin</code> route. Non-technical editors get an auto-generated rich admin UI, visual block builder for festival landing pages, media cropping, and RBAC backed by PostgreSQL.
+          </p>
+          <div class="pros-cons">
+            <div class="pros-box">
+              <h4>Pros</h4>
+              <ul>
+                <li><strong>Instant Admin UI:</strong> Saves 2–3 weeks of building CRUD forms for Pujas, Blogs, FAQs, Testimonials, and Festival Landing Pages.</li>
+                <li><strong>Single Next.js deployment:</strong> Still deploys cleanly to both Vercel and Bluehost VPS Docker.</li>
+                <li><strong>Code-first TypeScript schemas:</strong> Auto-generates types and REST/Local APIs; zero external SaaS CMS cost.</li>
+              </ul>
+            </div>
+            <div class="cons-box">
+              <h4>Cons</h4>
+              <ul>
+                <li><strong>Heavier footprint &amp; build times:</strong> Larger dependency tree and ~150–250 MB extra memory overhead on VPS.</li>
+                <li><strong>Opinionated DB tables:</strong> Custom transactional logic (inventory locks, Razorpay webhooks, GST invoice sequences) still requires careful custom hooks alongside Payload tables.</li>
+                <li><strong>Upgrade coupling:</strong> Tightly coupled to specific Next.js minor releases.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="var-c" class="tab-panel card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h4>Option C — Next.js Storefront + Medusa.js v2 Headless Commerce Backend</h4>
+            <span class="badge badge-danger">Ruled Out · Reference Only</span>
+          </div>
+          <p style="margin-top:8px;">
+            Decouples the frontend (Next.js) from a dedicated Node.js headless commerce server (Medusa v2) that manages multi-region currencies, carts, promotions, fulfillments, and returns out of the box.
+          </p>
+          <div class="pros-cons">
+            <div class="pros-box">
+              <h4>Pros</h4>
+              <ul>
+                <li><strong>Battle-tested commerce primitives:</strong> Built-in multi-currency regions, promotions, partial refunds, and shipping fulfillments.</li>
+                <li><strong>Ready-made Merchant Admin:</strong> Polished React admin UI for catalog and order operations.</li>
+              </ul>
+            </div>
+            <div class="cons-box">
+              <h4>Cons</h4>
+              <ul>
+                <li><strong>Two separate runtimes:</strong> Medusa server cannot run on Vercel serverless — requires separate Railway/Render/VPS hosting even during dev/testing.</li>
+                <li><strong>Overkill for service-heavy bookings:</strong> Vidhividhan's core revenue is ritual/astrology services (Sankalp, Pandit scheduling), which require custom Medusa modules anyway.</li>
+                <li><strong>Higher VPS RAM consumption:</strong> Running Next.js + Medusa + Redis + Postgres pushes baseline memory past 1.5–2 GB.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="var-d" class="tab-panel card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h4>Option D — Astro 5 (Islands Architecture) + React Interactive Islands + Hono/Node API</h4>
+            <span class="badge badge-danger">Ruled Out · Reference Only</span>
+          </div>
+          <p style="margin-top:8px;">
+            Uses Astro for near-zero-JavaScript static/SSR marketing &amp; catalog pages, hydrating React islands only for cart drawers, booking forms, and checkout, backed by a lightweight Hono/Node REST API.
+          </p>
+          <div class="pros-cons">
+            <div class="pros-box">
+              <h4>Pros</h4>
+              <ul>
+                <li><strong>Fastest possible static page scores:</strong> Ships almost 0 KB JS on informational puja/blog pages (effortless 98–100 Lighthouse).</li>
+                <li><strong>Clean API separation:</strong> Standalone Hono API could later power a native mobile app (Android/iOS) cleanly.</li>
+              </ul>
+            </div>
+            <div class="cons-box">
+              <h4>Cons</h4>
+              <ul>
+                <li><strong>Split developer ergonomics:</strong> Managing state across isolated islands (global currency switcher + mini-cart + logged-in header) is clunkier than unified React Server Components.</li>
+                <li><strong>Two frameworks to maintain:</strong> Astro templates + React islands + separate API layer slows initial velocity compared to Next.js.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div id="var-e" class="tab-panel card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h4>Option E — Hybrid A + B: Next.js Custom Commerce/Booking Engine + Embedded Payload CMS 3.0</h4>
+            <span class="badge badge-rec">Target Growth Evolution (Best for CMS, SEO &amp; Marketing)</span>
+          </div>
+          <p style="margin-top:8px;">
+            Combines the cleanest strengths of <strong>Option A</strong> and <strong>Option B</strong> inside a single Next.js App Router application and one PostgreSQL database with strict schema isolation:
+          </p>
+          <ul>
+            <li><strong>Custom Modular Engine (<code>commerce</code> DB schema):</strong> Retains 100% ownership of Puja/Astrology/Vastu booking logic (Sankalp, Gotra, Muhurat slots, Pandit assignments), Multi-Currency INR/USD FX caching, Hybrid Cart, Razorpay Checkout &amp; Webhooks, and Automated Indian GST PDF Invoicing.</li>
+            <li><strong>Payload CMS 3.0 (<code>cms</code> DB schema):</strong> Mounts cleanly as npm packages to power the Visual Landing Page Block Builder (Diwali/Navratri/paid ad pages), Blog/Vedic Guides, FAQs, Testimonials, Cloudflare R2 Media Library, <code>@payloadcms/plugin-seo</code> (live SERP previews, OG, canonicals), <code>@payloadcms/plugin-redirects</code> (1-click 301s), and <code>@payloadcms/plugin-form-builder</code> (lead capture with UTM tracking).</li>
+          </ul>
+          <div class="pros-cons">
+            <div class="pros-box">
+              <h4>Pros</h4>
+              <ul>
+                <li><strong>Best-in-class CMS, SEO &amp; Digital Marketing:</strong> Non-technical marketers launch Google/Meta Ad landing pages and manage 301 redirects in minutes without developer deploys or Elementor CSS bloat.</li>
+                <li><strong>Clean upgrade path from Option A (~1–2 weeks):</strong> Same Next.js + React + Tailwind + Postgres stack; zero rewrite of Cart, Checkout, Razorpay, Bookings, or GST invoicing.</li>
+                <li><strong>Single deployment, $0 CMS license:</strong> Still runs on Vercel Free (Dev/Staging) and one Docker container on Bluehost VPS (~400–550 MB RAM).</li>
+              </ul>
+            </div>
+            <div class="cons-box">
+              <h4>Cons</h4>
+              <ul>
+                <li><strong>Two admin surfaces unless unified:</strong> Content/SEO lives in Payload's <code>/cms</code> admin while Order/Pandit/GST operations live in custom <code>/admin</code> (mitigated via shared navigation link &amp; RBAC roles).</li>
+                <li><strong>Slightly heavier build &amp; RAM than pure Option A:</strong> Adds ~150 MB container RAM and couples Next.js minor upgrades to Payload 3 compatibility.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="callout indigo" style="margin-top:14px; margin-bottom:0;">
+            <div class="callout-title">4 Day-1 Guardrails in Option A to Guarantee Low-Effort Upgrade to Option E</div>
+            <ol style="margin-bottom:0;">
+              <li><strong>PostgreSQL Schema Isolation:</strong> Place Drizzle commerce/booking tables in a dedicated namespace/schema so Payload 3 later mounts cleanly into <code>cms</code> with zero table collisions.</li>
+              <li><strong>CMS Service Boundary (<code>src/modules/cms/cms.service.ts</code>):</strong> All storefront pages read blogs, FAQs, festival pages, and SEO metadata through typed service functions — upgrading swaps only this adapter to Payload's Local API.</li>
+              <li><strong>JSON-Driven Marketing Block Components:</strong> Build Hero, Countdown, Puja Grid, Testimonial, and FAQ sections as pure React blocks so Payload's Block Builder maps 1-to-1 to them later.</li>
+              <li><strong>Route Group Separation:</strong> Keep storefront in <code>(storefront)</code> and ops admin in <code>/admin</code>, leaving <code>(payload)/cms</code> cleanly reserved for Payload's embedded studio.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="callout teal">
+          <div class="callout-title">Agreed Architectural Strategy: Start with Option A → Evolve to Option E (Hybrid A + B)</div>
+          Start implementation with <strong>Option A (Next.js App Router + PostgreSQL/Drizzle + Modular Domain Engine)</strong> to reach MVP rapidly with the leanest footprint, baking in the <strong>4 Day-1 Upgrade Guardrails</strong> above. Once core commerce, bookings, and VPS launch are live — and when marketing/SEO campaign frequency grows — layer in <strong>Payload CMS 3.0</strong> to transition seamlessly into <strong>Option E (Hybrid A + B)</strong> in ~1–2 weeks with zero commerce rewrite. Options C (Medusa) and D (Astro) are ruled out.
+        </div>
+      </section>
+
+      <!-- 03. TOOLS, LIBRARIES & SERVICES API COST COMPARISON -->
+      <section id="cost-analysis">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 03</span>
+            <h2>Services, APIs &amp; Cost Breakdown (Free Dev Tier → Scale)</h2>
+          </div>
+          <span class="badge badge-rec">Verified 2026 Pricing</span>
+        </div>
+
+        <p>
+          Every external dependency is selected for three criteria: <strong>generous permanent free tier for development</strong>, <strong>predictable cost at production scale</strong>, and <strong>abstraction behind an internal adapter</strong> so no vendor can trap Vidhividhan with sudden pricing hikes.
+        </p>
+
+        <!-- Interactive Monthly Cost Estimator -->
+        <div class="scenario-bar">
+          <div>
+            <div style="font-size:0.74rem; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-subtle); font-weight:700; margin-bottom:6px;">
+              Interactive Operating Cost Estimate (Select Stage)
+            </div>
+            <div class="tabs" style="margin-bottom:0;" data-tab-group="cost-stage">
+              <button class="tab-btn active" data-cost-stage="dev">Stage 1: Dev &amp; Staging (Vercel)</button>
+              <button class="tab-btn" data-cost-stage="launch">Stage 2: Production Launch (Bluehost VPS)</button>
+              <button class="tab-btn" data-cost-stage="growth">Stage 3: Growth (50k visits · 1k orders/mo)</button>
+            </div>
+          </div>
+          <div class="cost-total-pill" id="cost-summary-pill">
+            Est. Fixed SaaS/API Cost: <span>$0 / mo</span>
+          </div>
+        </div>
+
+        <div id="cost-stage-detail" class="card" style="margin-bottom:22px; background:var(--surface-tint); border-color:#f0d8be;">
+          <!-- Populated dynamically by script -->
+        </div>
+
+        <!-- 3.1 Currency Converter APIs -->
+        <h3>3.1 Currency Converter APIs (INR ↔ USD Multi-Currency)</h3>
+        <div class="callout indigo">
+          <div class="callout-title">Zero-Cost Caching Design (Solves Legacy WOOCS Disaster)</div>
+          Instead of calling a currency API or booting PHP on every visitor request, a scheduled server job fetches the live <strong>INR → USD</strong> rate once every <strong>6 hours</strong> (only <strong>~120 calls/month</strong> total!) and caches it in PostgreSQL + Redis. Cloudflare's free <code>CF-IPCountry</code> header detects India vs International at the edge with <strong>0 ms latency and 0 DB writes</strong>. Admins can also set exact manual USD prices per Puja/Product when psychological pricing (e.g., <code>$51</code>, <code>$108</code>) is preferred.
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Free / Dev Tier</th>
+                <th>Paid Tiers</th>
+                <th>Update Freq &amp; Base Currency</th>
+                <th>Verdict for Vidhividhan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="rec-row">
+                <td><strong>Frankfurter</strong><br/><code>api.frankfurter.dev</code></td>
+                <td><strong>100% Free Forever</strong><br/>No API key, no strict monthly cap, commercial use allowed.</td>
+                <td><strong>$0</strong> (Open Source; can even self-host via Docker)</td>
+                <td>Daily (ECB &amp; central banks); supports INR base directly (200+ currencies).</td>
+                <td><span class="badge badge-rec">Primary Pick</span> Zero cost forever, rock-solid central bank rates.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>ExchangeRate-API</strong></td>
+                <td><strong>1,500 req/mo</strong> (No credit card)</td>
+                <td>Basic: <strong>$14.99/mo</strong><br/>Pro: $59.99/mo</td>
+                <td>Daily on free (hourly on paid); 166 currencies incl. INR base.</td>
+                <td><span class="badge badge-alt">Auto Fallback</span> 1,500 free reqs easily covers 120 calls/mo as backup.</td>
+              </tr>
+              <tr>
+                <td><strong>Open Exchange Rates</strong></td>
+                <td>1,000 req/mo</td>
+                <td>Dev: <strong>$12/mo</strong> (10k req)<br/>Ent: $47/mo</td>
+                <td>Hourly updates; <strong>USD base only</strong> on free (requires math for INR).</td>
+                <td><span class="badge badge-neutral">Good Paid Option</span> Only needed if intraday hourly SLA is required.</td>
+              </tr>
+              <tr>
+                <td><strong>Fixer (APILayer)</strong></td>
+                <td>100 req/mo (Very tight)</td>
+                <td>Basic: <strong>$14.99/mo</strong> (10k req)</td>
+                <td>Hourly; <strong>EUR base locked</strong> on free tier.</td>
+                <td><span class="badge badge-danger">Skip</span> Restrictive free tier; poorer value vs Frankfurter.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3.2 Email Services -->
+        <h3>3.2 Transactional &amp; Campaign Email APIs</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Free / Dev Tier</th>
+                <th>10k Emails / mo</th>
+                <th>50k–100k Emails / mo</th>
+                <th>Pros / Cons &amp; Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="rec-row">
+                <td><strong>Resend</strong></td>
+                <td><strong>3,000 / mo</strong> (Permanent; 100/day, 3 domains)</td>
+                <td><strong>$20 / mo</strong> (Pro: 50k included)</td>
+                <td>$20 – $35 / mo</td>
+                <td><span class="badge badge-rec">Primary Pick</span> Native <strong>React Email</strong> templates, instant Next.js DX, clean webhooks &amp; logs.</td>
+              </tr>
+              <tr>
+                <td><strong>Brevo</strong></td>
+                <td><strong>300 / day</strong> (~9,000/mo permanent; Brevo branding)</td>
+                <td>~$19 / mo</td>
+                <td>$55 – $69 / mo</td>
+                <td><span class="badge badge-alt">Best for Newsletters</span> Great if combining festival marketing campaigns + transactional.</td>
+              </tr>
+              <tr>
+                <td><strong>Amazon SES</strong></td>
+                <td>New-account AWS promo credits (no permanent free tier)</td>
+                <td><strong>~$1.00 – $1.60 / mo</strong> ($0.10/1k)</td>
+                <td><strong>~$5 – $16 / mo</strong></td>
+                <td><span class="badge badge-alt">Scale Swap</span> Unbeatable bulk price; raw infra (requires DIY bounce/suppression UI).</td>
+              </tr>
+              <tr>
+                <td><strong>Postmark</strong></td>
+                <td>100 / mo (Dev eval only)</td>
+                <td>$15 / mo</td>
+                <td>$55 – $115 / mo</td>
+                <td><span class="badge badge-neutral">Premium Deliverability</span> Best inbox placement, steeper scaling price.</td>
+              </tr>
+              <tr>
+                <td><strong>SendGrid</strong></td>
+                <td><strong>No permanent free tier</strong> (60-day trial only)</td>
+                <td>$19.95 / mo</td>
+                <td>$19.95 – $34.95 / mo</td>
+                <td><span class="badge badge-danger">Avoid</span> Deprecated free tier &amp; degraded support reputation.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3.3 IAM / Auth Services -->
+        <h3>3.3 IAM &amp; Authentication Services</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Solution</th>
+                <th>Model</th>
+                <th>Free Tier</th>
+                <th>Paid Scaling Cost</th>
+                <th>Data Ownership &amp; Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="rec-row">
+                <td><strong>Better Auth</strong></td>
+                <td>Self-hosted TS Library (MIT)</td>
+                <td><strong>Unlimited Users ($0 forever)</strong></td>
+                <td><strong>$0</strong> (Uses our own Postgres DB)</td>
+                <td><span class="badge badge-rec">Primary Pick</span> Full data ownership on VPS, native RBAC (Admin/Pandit/User), Google OAuth, OTP, 2FA, zero per-user tax.</td>
+              </tr>
+              <tr>
+                <td><strong>Clerk</strong></td>
+                <td>Managed SaaS IAM</td>
+                <td><strong>50,000 MRUs</strong> / app</td>
+                <td>$25/mo Pro + ~$0.02/extra MRU (+$100/mo org add-ons)</td>
+                <td><span class="badge badge-alt">Fastest UI Alternative</span> Gorgeous prebuilt login UI; user records live in Clerk's US cloud.</td>
+              </tr>
+              <tr>
+                <td><strong>Supabase Auth</strong></td>
+                <td>Managed BaaS</td>
+                <td><strong>50,000 MAUs</strong> (Pauses after 7d idle)</td>
+                <td>$25/mo Pro (100k MAUs + 8 GB DB)</td>
+                <td><span class="badge badge-neutral">Good if on Supabase</span> Redundant if production DB runs on Bluehost VPS.</td>
+              </tr>
+              <tr>
+                <td><strong>Auth0 (Okta)</strong></td>
+                <td>Enterprise SaaS IAM</td>
+                <td>25,000 MAUs</td>
+                <td>$35/mo B2C · $150/mo+ B2B (steep tier cliffs)</td>
+                <td><span class="badge badge-danger">Overkill</span> Heavy enterprise complexity and expensive overages.</td>
+              </tr>
+              <tr>
+                <td><strong>NextAuth / Auth.js</strong></td>
+                <td>Self-hosted Library</td>
+                <td>Unlimited ($0)</td>
+                <td>$0</td>
+                <td><span class="badge badge-warn">Superseded</span> Ecosystem momentum shifted to Better Auth; lacks native RBAC/2FA tables.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 3.4 Payments, Storage, DB, Geo-IP & Observability -->
+        <h3>3.4 Payments, Storage, Database, CDN &amp; Observability</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Recommended Choice</th>
+                <th>Free / Dev Tier</th>
+                <th>Production Cost</th>
+                <th>Alternatives Compared</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="rec-row">
+                <td><strong>Payment Gateway</strong></td>
+                <td><strong>Razorpay</strong><br/>(+ optional Stripe adapter)</td>
+                <td><strong>$0 fixed</strong> (Full Sandbox test mode)</td>
+                <td>~2% Domestic (UPI/Cards)<br/>~3–3.5% Intl USD + FX + 18% GST on fee</td>
+                <td><strong>Stripe India:</strong> Invite-only, 4.3% intl card + FX markup. <strong>Cashfree/PayU:</strong> Similar domestic rates; Razorpay wins on UPI + global cards + e-FIRC.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Media Storage &amp; Backups</strong></td>
+                <td><strong>Cloudflare R2</strong></td>
+                <td><strong>10 GB storage</strong>, 1M writes, 10M reads, <strong>$0 egress</strong></td>
+                <td>$0.015–$0.0185 / GB/mo<br/><strong>$0 Bandwidth</strong></td>
+                <td><strong>Cloudinary:</strong> 25 free credits (hard cutoff), $89+/mo paid. <strong>AWS S3:</strong> $0.023/GB + $0.09/GB egress.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>WAF, CDN &amp; Geo-IP</strong></td>
+                <td><strong>Cloudflare Free</strong></td>
+                <td><strong>$0 / mo</strong> (Unlimited CDN, DDoS, SSL, <code>CF-IPCountry</code>)</td>
+                <td>$0 / mo (Pro optional at $20/mo)</td>
+                <td>Eliminates Wordfence plugin overhead and paid MaxMind Geo-IP APIs.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Database (PostgreSQL)</strong></td>
+                <td><strong>Neon (Dev)</strong> → <strong>VPS Docker Postgres (Prod)</strong></td>
+                <td>Neon Free: <strong>1 GB</strong>, 100 CU-hrs, 10 DB branches</td>
+                <td><strong>$0 incremental</strong> on Bluehost VPS (or Neon PAYG ~$15–$25/mo)</td>
+                <td><strong>Supabase Free:</strong> 500 MB, pauses after 7 days inactivity, no free backups.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Cache (Redis)</strong></td>
+                <td><strong>Upstash (Dev)</strong> → <strong>VPS Docker Redis (Prod)</strong></td>
+                <td>Upstash Free: 500k cmds/mo</td>
+                <td><strong>$0 incremental</strong> on Bluehost VPS</td>
+                <td>Zero RAM bloat; replaces broken APCu Manager.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Errors &amp; Analytics</strong></td>
+                <td><strong>Sentry Free</strong> + <strong>Cloudflare Analytics / Umami</strong></td>
+                <td>Sentry: 5k errors/mo<br/>Umami: $0 self-hosted</td>
+                <td><strong>$0 / mo</strong></td>
+                <td>Replaces Query Monitor (which ran on production DB queries!).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 04. DIRECTORY STRUCTURE -->
+      <section id="directory-structure">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 04</span>
+            <h2>Application Directory Structure</h2>
+          </div>
+          <span class="badge badge-alt">Feature-Modular App Router</span>
+        </div>
+
+        <p>
+          The repository uses a clean <strong>Feature-Modular Architecture</strong> inside a single Next.js TypeScript project. Route handlers stay thin, business rules live in isolated domain modules under <code>src/modules/</code>, and third-party services live behind replaceable adapters in <code>src/lib/adapters/</code>.
+        </p>
+
+        <div class="tree-wrap" aria-label="Project directory structure">
+<pre><span class="hl">vidhividhan-web/</span>
+├── <span class="dir">.github/</span>
+│   └── <span class="dir">workflows/</span>
+│       ├── <span class="file">ci.yml</span>                       <span class="cmt"># Typecheck, lint, Drizzle check, unit &amp; Playwright smoke tests</span>
+│       └── <span class="file">deploy-vps.yml</span>               <span class="cmt"># Build Docker image → push GHCR → zero-downtime deploy to Bluehost VPS</span>
+├── <span class="dir">docker/</span>
+│   ├── <span class="file">Dockerfile</span>                       <span class="cmt"># Multi-stage Next.js standalone build (Node 22 Alpine, &lt;180MB)</span>
+│   ├── <span class="file">docker-compose.prod.yml</span>          <span class="cmt"># Production stack: caddy + web + postgres + redis + cron-worker</span>
+│   ├── <span class="file">docker-compose.dev.yml</span>           <span class="cmt"># Local PostgreSQL 16 + Redis 7 + Mailpit email catcher</span>
+│   └── <span class="file">Caddyfile</span>                        <span class="cmt"># Auto-TLS, security headers, Cloudflare trusted IP forwarding</span>
+├── <span class="dir">scripts/</span>
+│   ├── <span class="dir">migration/</span>                       <span class="cmt"># One-time ETL scripts from C:\projects\vidhividhan\local-setup-nov22-2026</span>
+│   │   ├── <span class="file">import-catalog.ts</span>            <span class="cmt"># Parse WP/Woo MySQL dump → Pujas, Products, Variations, Categories</span>
+│   │   ├── <span class="file">migrate-media-r2.ts</span>          <span class="cmt"># Convert wp-content/uploads → WebP/AVIF → upload to Cloudflare R2</span>
+│   │   └── <span class="file">generate-redirects.ts</span>        <span class="cmt"># Export legacy URLs → 301 redirect map for SEO preservation</span>
+│   └── <span class="dir">ops/</span>
+│       ├── <span class="file">backup-db.sh</span>                 <span class="cmt"># Daily pg_dump → GPG encrypt → rclone to Cloudflare R2</span>
+│       └── <span class="file">verify-restore.sh</span>            <span class="cmt"># Automated monthly backup restore drill in ephemeral container</span>
+├── <span class="dir">src/</span>
+│   ├── <span class="dir">app/</span>                             <span class="cmt"># Next.js App Router (thin route layers + layouts)</span>
+│   │   ├── <span class="dir">(storefront)/</span>                <span class="cmt"># Public customer-facing site (ISR + Edge cached)</span>
+│   │   │   ├── <span class="file">layout.tsx</span>               <span class="cmt"># Header, Currency Switcher, Cart Drawer, Footer</span>
+│   │   │   ├── <span class="file">page.tsx</span>                 <span class="cmt"># Homepage (Hero, Puja Goals, Featured Rituals, Trust Badges)</span>
+│   │   │   ├── <span class="dir">pujas/</span>                   <span class="cmt"># /pujas, /pujas/[category], /pujas/[category]/[slug]</span>
+│   │   │   ├── <span class="dir">consultations/</span>           <span class="cmt"># /consultations/astrology, /consultations/vastu, /purohit</span>
+│   │   │   ├── <span class="dir">shop/</span>                    <span class="cmt"># /shop, /shop/[slug] (Pooja Samagri physical items)</span>
+│   │   │   ├── <span class="dir">festivals/[slug]/</span>        <span class="cmt"># High-converting Diwali, Navratri, Mahashivratri campaign pages</span>
+│   │   │   ├── <span class="dir">blog/[slug]/</span>             <span class="cmt"># Vedic knowledge base &amp; SEO articles</span>
+│   │   │   ├── <span class="dir">cart/</span> &amp; <span class="dir">checkout/</span>        <span class="cmt"># Multi-step checkout + Sankalp details + Razorpay modal</span>
+│   │   │   └── <span class="dir">booking/[orderId]/</span>       <span class="cmt"># Confirmation, Sankalp receipt, GST Invoice PDF download</span>
+│   │   ├── <span class="dir">(account)/</span>                   <span class="cmt"># Authenticated Devotee Portal</span>
+│   │   │   └── <span class="dir">account/</span>                 <span class="cmt"># Orders, Upcoming Pujas, Saved Family/Gotra Profiles, Wishlist</span>
+│   │   ├── <span class="dir">admin/</span>                       <span class="cmt"># RBAC-Protected Operations Dashboard (Admin / Manager / Pandit)</span>
+│   │   │   ├── <span class="dir">catalog/</span>                 <span class="cmt"># Manage Pujas, Packages, Samagri SKUs &amp; Manual USD Overrides</span>
+│   │   │   ├── <span class="dir">bookings/</span>                <span class="cmt"># Ritual calendar, Pandit assignments, livestream links, status</span>
+│   │   │   ├── <span class="dir">orders/</span>                  <span class="cmt"># Order fulfillment, shipping tracking, refunds, GST reports</span>
+│   │   │   ├── <span class="dir">cms/</span>                     <span class="cmt"># Blog posts, Festival landing pages, Banners, Coupons</span>
+│   │   │   └── <span class="dir">settings/</span>                <span class="cmt"># FX margin rules, GSTIN/SAC settings, Holiday/Muhurat calendar</span>
+│   │   └── <span class="dir">api/</span>
+│   │       ├── <span class="dir">auth/[...all]/</span>           <span class="cmt"># Better Auth unified handler</span>
+│   │       ├── <span class="dir">webhooks/razorpay/</span>       <span class="cmt"># Signature-verified payment &amp; refund webhooks (idempotent)</span>
+│   │       ├── <span class="dir">invoices/[orderId]/pdf/</span>  <span class="cmt"># Auth-gated GST / USD PDF invoice download</span>
+│   │       ├── <span class="dir">cron/</span>                    <span class="cmt"># Secret-token protected FX sync &amp; reminder endpoints</span>
+│   │       └── <span class="dir">health/</span>                  <span class="cmt"># DB + Redis liveness probe for Docker/Caddy zero-downtime</span>
+│   ├── <span class="dir">modules/</span>                         <span class="cmt"># Pure Domain Logic (Server Actions, Services, Zod Schemas)</span>
+│   │   ├── <span class="dir">catalog/</span>                     <span class="cmt"># Products, Pujas, Variations, Packages, Search &amp; Filters</span>
+│   │   ├── <span class="dir">booking/</span>                     <span class="cmt"># Sankalp forms, Muhurat slots, Pandit scheduling, Consultations</span>
+│   │   ├── <span class="dir">currency/</span>                    <span class="cmt"># FX rate fetcher, Redis cache, INR→USD formatting &amp; rounding</span>
+│   │   ├── <span class="dir">cart/</span>                        <span class="cmt"># Server-backed + cookie guest cart, coupon calculation</span>
+│   │   ├── <span class="dir">checkout/</span>                    <span class="cmt"># Order creation, price snapshot locking, tax calculation</span>
+│   │   ├── <span class="dir">invoicing/</span>                   <span class="cmt"># Indian CGST/SGST/IGST logic + @react-pdf/renderer templates</span>
+│   │   ├── <span class="dir">auth/</span>                        <span class="cmt"># Better Auth config, RBAC guards, session helpers</span>
+│   │   └── <span class="dir">cms/</span>                         <span class="cmt"># Festival blocks, blog MDX renderer, SEO metadata</span>
+│   ├── <span class="dir">db/</span>
+│   │   ├── <span class="file">index.ts</span>                     <span class="cmt"># PostgreSQL connection pool (Neon serverless or pg Pool on VPS)</span>
+│   │   ├── <span class="dir">schema/</span>                      <span class="cmt"># Modular Drizzle schemas (users, catalog, orders, bookings, fx, cms)</span>
+│   │   └── <span class="dir">migrations/</span>                  <span class="cmt"># Versioned SQL migrations generated by drizzle-kit</span>
+│   ├── <span class="dir">lib/</span>
+│   │   ├── <span class="dir">adapters/</span>                    <span class="cmt"># Vendor-agnostic interfaces (swap providers in 1 file)</span>
+│   │   │   ├── <span class="file">payment.adapter.ts</span>       <span class="cmt"># RazorpayProvider (default) · StripeProvider (optional)</span>
+│   │   │   ├── <span class="file">email.adapter.ts</span>         <span class="cmt"># ResendProvider (default) · AwsSesProvider (scale)</span>
+│   │   │   ├── <span class="file">storage.adapter.ts</span>       <span class="cmt"># CloudflareR2Provider (S3-compatible SDK)</span>
+│   │   │   └── <span class="file">fx.adapter.ts</span>            <span class="cmt"># FrankfurterProvider → ExchangeRateApiFallback</span>
+│   │   ├── <span class="file">redis.ts</span>                     <span class="cmt"># Unified wrapper (Upstash REST in Vercel / ioredis on VPS)</span>
+│   │   └── <span class="file">env.ts</span>                       <span class="cmt"># Zod-validated environment variables (fail-fast on boot)</span>
+│   ├── <span class="dir">emails/</span>                          <span class="cmt"># React Email templates (Order Confirm, Sankalp, Reminder, OTP)</span>
+│   ├── <span class="dir">components/</span>
+│   │   ├── <span class="dir">ui/</span>                          <span class="cmt"># shadcn/ui primitives (Button, Dialog, Sheet, Table, Calendar)</span>
+│   │   └── <span class="dir">shared/</span>                      <span class="cmt"># PriceDisplay, CurrencySwitcher, Navbar, Footer, TrustBar</span>
+│   └── <span class="file">middleware.ts</span>                    <span class="cmt"># Reads CF-IPCountry/x-vercel-ip-country, sets currency cookie, 301s</span>
+├── <span class="dir">tests/</span>
+│   ├── <span class="dir">unit/</span>                            <span class="cmt"># Vitest (GST tax math, FX rounding, coupon &amp; slot rules)</span>
+│   └── <span class="dir">e2e/</span>                             <span class="cmt"># Playwright (INR/USD switch, Puja booking, Razorpay test checkout)</span>
+├── <span class="file">drizzle.config.ts</span>
+├── <span class="file">next.config.ts</span>                       <span class="cmt"># output: 'standalone', R2 image domains, security headers</span>
+└── <span class="file">package.json</span></pre>
+        </div>
+      </section>
+
+      <!-- 05. DEPLOYMENT & BACKUP STRATEGY -->
+      <section id="deployment-backup">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 05</span>
+            <h2>Deployment, Hosting &amp; Backup Strategy</h2>
+          </div>
+          <span class="badge badge-brand">Vercel Dev → Bluehost VPS Prod</span>
+        </div>
+
+        <p>
+          Our deployment architecture uses a <strong>Dual-Target Portable Strategy</strong>: rapid zero-cost iteration with instant PR preview links on <strong>Vercel</strong> during development and stakeholder UAT, transitioning seamlessly to a hardened, Dockerized <strong>Bluehost VPS</strong> behind Cloudflare for predictable production cost and full data sovereignty.
+        </p>
+
+        <!-- SVG Deployment Pipeline Diagram -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 980 230" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Deployment Pipeline from Local to Vercel Staging to Bluehost VPS Production">
+            <defs>
+              <marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#2e3a8c"/>
+              </marker>
+            </defs>
+
+            <!-- Step 1 -->
+            <rect x="14" y="34" width="170" height="156" rx="10" fill="#ffffff" stroke="#d3c9b9" stroke-width="1.5"/>
+            <rect x="14" y="34" width="170" height="28" rx="10" fill="#181c2e"/>
+            <text x="99" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">1. LOCAL DEV</text>
+            <text x="99" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#181c2e">Docker Compose</text>
+            <text x="99" y="104" text-anchor="middle" font-size="10" fill="#4b5268">Next.js Dev Server</text>
+            <text x="99" y="120" text-anchor="middle" font-size="10" fill="#4b5268">Local Postgres + Redis</text>
+            <text x="99" y="136" text-anchor="middle" font-size="10" fill="#4b5268">Mailpit + Razorpay Test</text>
+            <text x="99" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">feat/* branches</text>
+
+            <!-- Step 2 -->
+            <rect x="214" y="34" width="170" height="156" rx="10" fill="#ffffff" stroke="#2e3a8c" stroke-width="1.5"/>
+            <rect x="214" y="34" width="170" height="28" rx="10" fill="#2e3a8c"/>
+            <text x="299" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">2. GITHUB CI</text>
+            <text x="299" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#181c2e">GitHub Actions</text>
+            <text x="299" y="104" text-anchor="middle" font-size="10" fill="#4b5268">ESLint + TypeScript</text>
+            <text x="299" y="120" text-anchor="middle" font-size="10" fill="#4b5268">Vitest Unit Tests</text>
+            <text x="299" y="136" text-anchor="middle" font-size="10" fill="#4b5268">Playwright Smoke Tests</text>
+            <text x="299" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2e3a8c">PR Gate Required</text>
+
+            <!-- Step 3 -->
+            <rect x="414" y="34" width="170" height="156" rx="10" fill="#fff8ee" stroke="#e67e22" stroke-width="1.5"/>
+            <rect x="414" y="34" width="170" height="28" rx="10" fill="#b85314"/>
+            <text x="499" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">3. VERCEL STAGING</text>
+            <text x="499" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#181c2e">Preview &amp; UAT ($0)</text>
+            <text x="499" y="104" text-anchor="middle" font-size="10" fill="#4b5268">Auto PR Preview URLs</text>
+            <text x="499" y="120" text-anchor="middle" font-size="10" fill="#4b5268">Neon DB Branch</text>
+            <text x="499" y="136" text-anchor="middle" font-size="10" fill="#4b5268">Upstash Redis Free</text>
+            <text x="499" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b85314">staging.vidhividhan.com</text>
+
+            <!-- Step 4 -->
+            <rect x="614" y="34" width="160" height="156" rx="10" fill="#ffffff" stroke="#4b5268" stroke-width="1.5"/>
+            <rect x="614" y="34" width="160" height="28" rx="10" fill="#4b5268"/>
+            <text x="694" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">4. IMAGE BUILD</text>
+            <text x="694" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#181c2e">Docker → GHCR</text>
+            <text x="694" y="104" text-anchor="middle" font-size="10" fill="#4b5268">Merge to main / tag</text>
+            <text x="694" y="120" text-anchor="middle" font-size="10" fill="#4b5268">Immutable SHA Image</text>
+            <text x="694" y="136" text-anchor="middle" font-size="10" fill="#4b5268">Drizzle Migration Step</text>
+            <text x="694" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4b5268">1-Command Rollback</text>
+
+            <!-- Step 5 -->
+            <rect x="804" y="34" width="162" height="156" rx="10" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.8"/>
+            <rect x="804" y="34" width="162" height="28" rx="10" fill="#0f766e"/>
+            <text x="885" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">5. BLUEHOST VPS</text>
+            <text x="885" y="84" text-anchor="middle" font-size="11" font-weight="700" fill="#181c2e">Production Live</text>
+            <text x="885" y="104" text-anchor="middle" font-size="10" fill="#4b5268">Cloudflare + Caddy</text>
+            <text x="885" y="120" text-anchor="middle" font-size="10" fill="#4b5268">Next.js + PG + Redis</text>
+            <text x="885" y="136" text-anchor="middle" font-size="10" fill="#4b5268">/api/health Verified</text>
+            <text x="885" y="168" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f766e">vidhividhan.com</text>
+
+            <!-- Arrows -->
+            <line x1="184" y1="112" x2="212" y2="112" stroke="#2e3a8c" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="384" y1="112" x2="412" y2="112" stroke="#2e3a8c" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="584" y1="112" x2="612" y2="112" stroke="#2e3a8c" stroke-width="2" marker-end="url(#arr2)"/>
+            <line x1="774" y1="112" x2="802" y2="112" stroke="#2e3a8c" stroke-width="2" marker-end="url(#arr2)"/>
+          </svg>
+          <div class="diagram-caption">Figure 2: Automated CI/CD Pipeline — Vercel for Dev/UAT Previews, Immutable Docker Releases on Bluehost VPS</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h4>Bluehost VPS Production Sizing &amp; Hardening</h4>
+            <ul>
+              <li><strong>Recommended VPS Spec:</strong> Ubuntu 24.04 LTS, <strong>4 GB RAM (minimum) / 8 GB RAM (ideal)</strong>, 2–4 vCPU, 80+ GB NVMe SSD. (Our Next.js + Postgres + Redis stack consumes ~650 MB idle and ~1.4 GB under peak load — leaving ample headroom vs legacy 3 GB+ swap thrashing.)</li>
+              <li><strong>Container Orchestration:</strong> Clean <code>docker-compose.prod.yml</code> (optionally paired with <strong>Coolify</strong>, an open-source self-hosted Vercel UI on the VPS for 1-click deploys, log viewing, and rollbacks).</li>
+              <li><strong>Reverse Proxy &amp; Real Client IPs:</strong> Caddy (or Nginx) configured with Cloudflare IP ranges as trusted proxies so rate limiting and audit logs see real visitor IPs (resolving legacy audit finding <code>S2</code>).</li>
+              <li><strong>Security Hardening:</strong> UFW firewall blocking all ports except SSH (key-only, password auth disabled) and 80/443 restricted to Cloudflare Origin IPs; Fail2Ban; non-root container users; automated OS unattended security patches.</li>
+              <li><strong>Background Jobs:</strong> Dedicated lightweight cron container / host systemd timer hitting internal scripts — zero visitor-triggered cron loops (eliminating legacy <code>wp-cron.php</code> crashes).</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>Important Bluehost VPS Considerations</h4>
+            <ul>
+              <li><strong>Vercel → VPS Portability Rule:</strong> Never use Vercel-only features (Vercel KV, Vercel Postgres proprietary bindings, Vercel Edge-only middleware APIs). Always use standard Web APIs + our <code>src/lib/adapters/</code> abstraction so switching hosts requires only changing <code>.env</code>.</li>
+              <li><strong>Next.js Image Optimization on VPS:</strong> Either enable <code>sharp</code> inside the Docker container (included in standalone build) or leverage Cloudflare Image Resizing / pre-optimized WebP variants on R2 to keep VPS CPU ultra-low.</li>
+              <li><strong>Honest Hosting Comparison Note:</strong> Bluehost VPS gives predictable billing and consolidates vendor management. However, if DevOps maintenance becomes undesirable later, the exact same Docker image can move to <strong>Hetzner / DigitalOcean / Coolify</strong> or <strong>Vercel Pro + Neon</strong> in under 1 hour with zero code changes.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>5.2 3-2-1 Backup &amp; Disaster Recovery Strategy</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Asset Layer</th>
+                <th>Backup Mechanism</th>
+                <th>Schedule &amp; Retention</th>
+                <th>Off-Site Destination</th>
+                <th>RPO / RTO Target</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="rec-row">
+                <td><strong>PostgreSQL Database</strong><br/>(Orders, Bookings, Users, GST)</td>
+                <td>Automated <code>pg_dump --format=custom</code> + GPG/age encryption + optional continuous WAL archiving</td>
+                <td>Every <strong>6 hours</strong> (7 days) · Daily (30 days) · Monthly (12 months)</td>
+                <td>Dedicated private <strong>Cloudflare R2</strong> backup bucket (separate credentials from media)</td>
+                <td><strong>RPO:</strong> ≤ 6 hrs (15 min w/ WAL)<br/><strong>RTO:</strong> ≤ 30 min</td>
+              </tr>
+              <tr>
+                <td><strong>Media &amp; GST PDF Invoices</strong></td>
+                <td>Stored natively in Cloudflare R2 (11 nines durability) + weekly <code>rclone sync</code> mirror</td>
+                <td>Real-time primary + weekly cold sync</td>
+                <td>Cloudflare R2 primary + Backblaze B2 (or local encrypted archive)</td>
+                <td><strong>RPO:</strong> Near-zero<br/><strong>RTO:</strong> Instant</td>
+              </tr>
+              <tr>
+                <td><strong>Application Code &amp; Infra</strong></td>
+                <td>GitHub Repository + GHCR immutable tagged Docker images + Drizzle SQL migrations</td>
+                <td>Every commit / release tag</td>
+                <td>GitHub Cloud + Developer local clones</td>
+                <td><strong>RPO:</strong> 0<br/><strong>RTO:</strong> ≤ 5 min rollback</td>
+              </tr>
+              <tr>
+                <td><strong>VPS Config &amp; Secrets</strong></td>
+                <td><code>docker-compose.prod.yml</code> &amp; <code>Caddyfile</code> in Git; <code>.env.prod</code> in Bitwarden/1Password &amp; GitHub Secrets</td>
+                <td>Updated on every config change</td>
+                <td>Encrypted Password Vault + GitHub Environments</td>
+                <td><strong>RPO:</strong> 0<br/><strong>RTO:</strong> ≤ 15 min</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout warn">
+          <div class="callout-title">Mandatory Backup Verification Policy</div>
+          An untested backup is not a backup. A monthly automated script (<code>scripts/ops/verify-restore.sh</code>) pulls the latest encrypted dump from R2, restores it into a temporary Docker PostgreSQL container, verifies row counts across <code>orders</code>, <code>bookings</code>, and <code>users</code>, and emails a pass/fail report via Resend.
+        </div>
+      </section>
+
+      <!-- 06. CODE REPO STRATEGY -->
+      <section id="repo-strategy">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 06</span>
+            <h2>Code Repository &amp; CI/CD Strategy (GitHub vs Bitbucket)</h2>
+          </div>
+          <span class="badge badge-rec">Recommended: GitHub</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Criteria</th>
+                <th>GitHub Free (Recommended)</th>
+                <th>Bitbucket Free</th>
+                <th>Impact on Vidhividhan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="rec-row">
+                <td><strong>Free Private CI/CD Minutes</strong></td>
+                <td><strong>~2,000 Linux min / mo</strong> ($12 free compute credit)</td>
+                <td><strong>50 min / mo</strong> (strict cap; 2x runners burn 2× faster)</td>
+                <td>Bitbucket's 50 min is exhausted in 2–3 days of active PR testing + Docker builds. GitHub handles full CI + VPS deploy comfortably for $0.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Team / User Cap (Free)</strong></td>
+                <td><strong>Unlimited collaborators</strong></td>
+                <td>Max <strong>5 users</strong> per workspace</td>
+                <td>GitHub lets you add contractors, QA testers, or future devs without upgrading immediately.</td>
+              </tr>
+              <tr class="rec-row">
+                <td><strong>Vercel Native Integration</strong></td>
+                <td><strong>First-class native GitHub App</strong> (instant PR preview comments &amp; status checks)</td>
+                <td>Supported, fewer ecosystem checks</td>
+                <td>Seamless automated preview links for every feature branch during dev/UAT.</td>
+              </tr>
+              <tr>
+                <td><strong>Container Registry (for VPS)</strong></td>
+                <td><strong>GitHub Container Registry (GHCR)</strong> built-in (500 MB free private packages)</td>
+                <td>No native Docker registry (requires Docker Hub / AWS ECR)</td>
+                <td>GitHub Actions builds &amp; hosts our Docker images for Bluehost VPS in one platform.</td>
+              </tr>
+              <tr>
+                <td><strong>Security &amp; Dependency Alerts</strong></td>
+                <td>Free Dependabot alerts, PR auto-updates &amp; secret scanning</td>
+                <td>Basic; advanced security tied to paid tiers</td>
+                <td>Prevents outdated packages and accidental API key commits.</td>
+              </tr>
+              <tr>
+                <td><strong>When to Pick Bitbucket</strong></td>
+                <td>—</td>
+                <td>Deep existing Atlassian Jira + Confluence enterprise workflow</td>
+                <td>Only choose Bitbucket if the organization mandates Jira-native Bitbucket licensing.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <h4>Branching Model</h4>
+            <ul>
+              <li><code>main</code> — Protected production branch. Merging/tagging triggers Docker build &amp; Bluehost VPS deploy (with manual approval gate).</li>
+              <li><code>staging</code> — Pre-production integration branch; auto-deploys to <code>staging.vidhividhan.com</code> on Vercel.</li>
+              <li><code>feat/*</code>, <code>fix/*</code>, <code>chore/*</code> — Short-lived branches opened via Pull Request against <code>staging</code>; each PR gets an ephemeral Vercel Preview URL.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>Quality &amp; PR Gates</h4>
+            <ul>
+              <li><strong>Pre-commit (Husky):</strong> Prettier formatting + ESLint on staged files.</li>
+              <li><strong>CI Checks:</strong> <code>tsc --noEmit</code>, <code>vitest</code> (GST, FX, slot math), <code>next build</code> verification, and Drizzle schema drift check.</li>
+              <li><strong>Conventional Commits:</strong> Standardized messages (<code>feat:</code>, <code>fix:</code>, <code>ops:</code>) for clean release changelogs.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h4>Repository Organization</h4>
+            <ul>
+              <li>Create a dedicated <strong>GitHub Organization</strong> (e.g., <code>vidhividhan-tech</code>) rather than a personal account so ownership remains with the company.</li>
+              <li>Single private repository (<code>vidhividhan-web</code>) containing app code, Drizzle migrations, Dockerfiles, and backup/migration scripts.</li>
+              <li>Separate <strong>GitHub Environments</strong> (<code>staging</code> vs <code>production</code>) for isolated API secrets.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07. FEATURE BREAKDOWN & DEPENDENCY MAP -->
+      <section id="feature-roadmap">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 07</span>
+            <h2>Feature Breakdown, Phased Roadmap &amp; Dependency Map</h2>
+          </div>
+          <span class="badge badge-indigo">7 Phases · 18 Core Modules</span>
+        </div>
+
+        <p>
+          Implementation is decomposed into <strong>18 discrete modules across 7 sequential phases</strong>. Each module lists its strict upstream dependencies so work can be tracked cleanly, tested incrementally on Vercel Staging, and parallelized safely where branches do not block each other.
+        </p>
+
+        <!-- SVG Dependency DAG -->
+        <div class="diagram-box">
+          <svg viewBox="0 0 980 350" width="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Vidhividhan Feature Dependency Graph">
+            <defs>
+              <marker id="dep-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#6e758d"/>
+              </marker>
+            </defs>
+
+            <!-- Phase Columns Header -->
+            <rect x="8" y="8" width="128" height="24" rx="5" fill="#181c2e"/>
+            <text x="72" y="24" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">P0: FOUNDATION</text>
+
+            <rect x="148" y="8" width="128" height="24" rx="5" fill="#2e3a8c"/>
+            <text x="212" y="24" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">P1: CORE &amp; CATALOG</text>
+
+            <rect x="288" y="8" width="128" height="24" rx="5" fill="#b85314"/>
+            <text x="352" y="24" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">P2: FX &amp; CHECKOUT</text>
+
+            <rect x="428" y="8" width="128" height="24" rx="5" fill="#0f766e"/>
+            <text x="492" y="24" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">P3: BOOKING &amp; GST</text>
+
+            <rect x="568" y="8" width="128" height="24" rx="5" fill="#6d28d9"/>
+            <text x="632" y="24" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">P4: PORTALS</text>
+
+            <rect x="708" y="8" width="128" height="24" rx="5" fill="#a16207"/>
+            <text x="772" y="24" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">P5: CMS &amp; MIGRATE</text>
+
+            <rect x="848" y="8" width="124" height="24" rx="5" fill="#b91c1c"/>
+            <text x="910" y="24" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff">P6: VPS LAUNCH</text>
+
+            <!-- Phase 0 Nodes -->
+            <rect x="10" y="50" width="124" height="48" rx="7" fill="#fff" stroke="#181c2e" stroke-width="1.5"/>
+            <text x="72" y="70" text-anchor="middle" font-size="10" font-weight="700" fill="#181c2e">F01 Repo &amp; CI/CD</text>
+            <text x="72" y="85" text-anchor="middle" font-size="8.8" fill="#4b5268">Next.js · Vercel · DB</text>
+
+            <rect x="10" y="128" width="124" height="48" rx="7" fill="#fff" stroke="#181c2e" stroke-width="1.5"/>
+            <text x="72" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#181c2e">F02 Design System</text>
+            <text x="72" y="163" text-anchor="middle" font-size="8.8" fill="#4b5268">Tailwind · shadcn/ui</text>
+
+            <rect x="10" y="206" width="124" height="48" rx="7" fill="#fff" stroke="#181c2e" stroke-width="1.5"/>
+            <text x="72" y="226" text-anchor="middle" font-size="10" font-weight="700" fill="#181c2e">F03 Auth &amp; RBAC</text>
+            <text x="72" y="241" text-anchor="middle" font-size="8.8" fill="#4b5268">Better Auth · Roles</text>
+
+            <rect x="10" y="284" width="124" height="48" rx="7" fill="#fff" stroke="#181c2e" stroke-width="1.5"/>
+            <text x="72" y="304" text-anchor="middle" font-size="10" font-weight="700" fill="#181c2e">F04 Media &amp; Email</text>
+            <text x="72" y="319" text-anchor="middle" font-size="8.8" fill="#4b5268">R2 · Resend Adapters</text>
+
+            <!-- Phase 1 Nodes -->
+            <rect x="150" y="74" width="124" height="54" rx="7" fill="#eef2ff" stroke="#2e3a8c" stroke-width="1.5"/>
+            <text x="212" y="96" text-anchor="middle" font-size="10" font-weight="700" fill="#2e3a8c">F05 Catalog Schema</text>
+            <text x="212" y="112" text-anchor="middle" font-size="8.8" fill="#4b5268">Pujas · SKUs · Variants</text>
+
+            <rect x="150" y="168" width="124" height="54" rx="7" fill="#eef2ff" stroke="#2e3a8c" stroke-width="1.5"/>
+            <text x="212" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="#2e3a8c">F06 Storefront UI</text>
+            <text x="212" y="206" text-anchor="middle" font-size="8.8" fill="#4b5268">Home · Listing · Search</text>
+
+            <!-- Phase 2 Nodes -->
+            <rect x="290" y="54" width="124" height="54" rx="7" fill="#fff2e6" stroke="#b85314" stroke-width="1.5"/>
+            <text x="352" y="76" text-anchor="middle" font-size="10" font-weight="700" fill="#b85314">F07 Multi-Currency</text>
+            <text x="352" y="92" text-anchor="middle" font-size="8.8" fill="#4b5268">Geo-IP · FX Cache</text>
+
+            <rect x="290" y="144" width="124" height="54" rx="7" fill="#fff2e6" stroke="#b85314" stroke-width="1.5"/>
+            <text x="352" y="166" text-anchor="middle" font-size="10" font-weight="700" fill="#b85314">F08 Cart &amp; Coupons</text>
+            <text x="352" y="182" text-anchor="middle" font-size="8.8" fill="#4b5268">Hybrid Cart · Promos</text>
+
+            <rect x="290" y="234" width="124" height="54" rx="7" fill="#fff2e6" stroke="#b85314" stroke-width="1.5"/>
+            <text x="352" y="256" text-anchor="middle" font-size="10" font-weight="700" fill="#b85314">F09 Checkout &amp; Pay</text>
+            <text x="352" y="272" text-anchor="middle" font-size="8.8" fill="#4b5268">Razorpay · Webhooks</text>
+
+            <!-- Phase 3 Nodes -->
+            <rect x="430" y="88" width="124" height="58" rx="7" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+            <text x="492" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">F10 Ritual Booking</text>
+            <text x="492" y="126" text-anchor="middle" font-size="8.8" fill="#4b5268">Sankalp · Slots · Astro</text>
+
+            <rect x="430" y="200" width="124" height="58" rx="7" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.5"/>
+            <text x="492" y="222" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">F11 GST Invoicing</text>
+            <text x="492" y="238" text-anchor="middle" font-size="8.8" fill="#4b5268">CGST/IGST · PDF + Mail</text>
+
+            <!-- Phase 4 Nodes -->
+            <rect x="570" y="88" width="124" height="58" rx="7" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+            <text x="632" y="110" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">F12 User Account</text>
+            <text x="632" y="126" text-anchor="middle" font-size="8.8" fill="#4b5268">Orders · Family · Wish</text>
+
+            <rect x="570" y="200" width="124" height="58" rx="7" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+            <text x="632" y="222" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">F13 Admin &amp; Ops</text>
+            <text x="632" y="238" text-anchor="middle" font-size="8.8" fill="#4b5268">Pandits · Orders · SKU</text>
+
+            <!-- Phase 5 Nodes -->
+            <rect x="710" y="64" width="124" height="52" rx="7" fill="#fefce8" stroke="#a16207" stroke-width="1.5"/>
+            <text x="772" y="85" text-anchor="middle" font-size="10" font-weight="700" fill="#a16207">F14 CMS &amp; Festivals</text>
+            <text x="772" y="100" text-anchor="middle" font-size="8.8" fill="#4b5268">Diwali · Blog · FAQs</text>
+
+            <rect x="710" y="150" width="124" height="52" rx="7" fill="#fefce8" stroke="#a16207" stroke-width="1.5"/>
+            <text x="772" y="171" text-anchor="middle" font-size="10" font-weight="700" fill="#a16207">F15 Legacy ETL</text>
+            <text x="772" y="186" text-anchor="middle" font-size="8.8" fill="#4b5268">Data &amp; Media Import</text>
+
+            <rect x="710" y="236" width="124" height="52" rx="7" fill="#fefce8" stroke="#a16207" stroke-width="1.5"/>
+            <text x="772" y="257" text-anchor="middle" font-size="10" font-weight="700" fill="#a16207">F16 SEO &amp; 301 Map</text>
+            <text x="772" y="272" text-anchor="middle" font-size="8.8" fill="#4b5268">JSON-LD · Sitemaps</text>
+
+            <!-- Phase 6 Nodes -->
+            <rect x="850" y="96" width="120" height="56" rx="7" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.5"/>
+            <text x="910" y="118" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">F17 QA &amp; Load Test</text>
+            <text x="910" y="134" text-anchor="middle" font-size="8.8" fill="#4b5268">E2E · Security · k6</text>
+
+            <rect x="850" y="204" width="120" height="56" rx="7" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+            <text x="910" y="226" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c1c">F18 VPS Cutover</text>
+            <text x="910" y="242" text-anchor="middle" font-size="8.8" fill="#4b5268">Docker · DNS · R2 Bkp</text>
+
+            <!-- Dependency Connectors -->
+            <path d="M 134 74 L 148 92" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 134 152 L 148 184" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 212 128 L 212 166" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 274 96 L 288 82" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 274 190 L 288 172" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 352 108 L 352 142" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 352 198 L 352 232" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 134 234 L 288 260" fill="none" stroke="#6e758d" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#dep-arr)"/>
+            <path d="M 414 172 L 428 124" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 414 260 L 428 232" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 554 117 L 568 117" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 554 229 L 568 229" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 694 214 L 708 176" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 694 117 L 708 92" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 772 202 L 772 234" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 834 176 L 848 130" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 834 262 L 848 138" fill="none" stroke="#6e758d" stroke-width="1.4" marker-end="url(#dep-arr)"/>
+            <path d="M 910 152 L 910 202" fill="none" stroke="#b91c1c" stroke-width="1.6" marker-end="url(#dep-arr)"/>
+          </svg>
+          <div class="diagram-caption">Figure 3: Feature Dependency Graph (DAG) — Dashed lines denote cross-cutting dependencies (Auth, Media, Email)</div>
+        </div>
+
+        <!-- Phase Filter Buttons -->
+        <div id="phase-filters" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <button class="phase-chip active" data-phase="all">All Phases (18)</button>
+          <button class="phase-chip" data-phase="P0">Phase 0: Foundation</button>
+          <button class="phase-chip" data-phase="P1">Phase 1: Catalog</button>
+          <button class="phase-chip" data-phase="P2">Phase 2: FX &amp; Checkout</button>
+          <button class="phase-chip" data-phase="P3">Phase 3: Booking &amp; GST</button>
+          <button class="phase-chip" data-phase="P4">Phase 4: Account &amp; Admin</button>
+          <button class="phase-chip" data-phase="P5">Phase 5: CMS &amp; Migration</button>
+          <button class="phase-chip" data-phase="P6">Phase 6: QA &amp; VPS Launch</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="feature-table">
+            <thead>
+              <tr>
+                <th>ID &amp; Phase</th>
+                <th>Feature Module</th>
+                <th>Scope &amp; Deliverables</th>
+                <th>Explicit Dependencies</th>
+                <th>Est. Effort</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-phase="P0">
+                <td><strong>F01</strong><br/><span class="badge badge-neutral">Phase 0</span></td>
+                <td><strong>Project Scaffold, DB &amp; CI/CD</strong></td>
+                <td>GitHub org/repo, Next.js 15/16 TypeScript setup, Drizzle + PostgreSQL (Neon Dev + Docker local), Redis wrapper, GitHub Actions CI, Vercel Staging auto-deploy, <code>/api/health</code>.</td>
+                <td><span class="dep-tag none">None (Start)</span></td>
+                <td>3–4 days</td>
+              </tr>
+              <tr data-phase="P0">
+                <td><strong>F02</strong><br/><span class="badge badge-neutral">Phase 0</span></td>
+                <td><strong>Brand Design System &amp; Shell</strong></td>
+                <td>Tailwind v4 theme tokens (Vidhividhan palette &amp; typography), shadcn/ui base components, responsive Navbar, Mega-Menu (Pooja Goals, Astrology, Vastu, Shop), Footer, Trust &amp; Testimonials strip.</td>
+                <td><span class="dep-tag">F01</span></td>
+                <td>4–5 days</td>
+              </tr>
+              <tr data-phase="P0">
+                <td><strong>F03</strong><br/><span class="badge badge-neutral">Phase 0</span></td>
+                <td><strong>IAM, Auth &amp; RBAC</strong></td>
+                <td>Better Auth setup (Email/Password, Email OTP/Magic Link, Google OAuth), session security, Role guards (<code>customer</code>, <code>pandit</code>, <code>astrologer</code>, <code>manager</code>, <code>admin</code>).</td>
+                <td><span class="dep-tag">F01</span> <span class="dep-tag">F04</span></td>
+                <td>3–4 days</td>
+              </tr>
+              <tr data-phase="P0">
+                <td><strong>F04</strong><br/><span class="badge badge-neutral">Phase 0</span></td>
+                <td><strong>Media (R2) &amp; Email (Resend) Adapters</strong></td>
+                <td>Cloudflare R2 S3-compatible upload/presigned URL adapter, Next.js image config, Resend adapter + React Email base layout (branded Vidhividhan header/footer).</td>
+                <td><span class="dep-tag">F01</span></td>
+                <td>2–3 days</td>
+              </tr>
+
+              <tr data-phase="P1">
+                <td><strong>F05</strong><br/><span class="badge badge-alt">Phase 1</span></td>
+                <td><strong>Unified Catalog Schema &amp; APIs</strong></td>
+                <td>Drizzle models supporting 3 item archetypes: <code>PUJA_RITUAL</code> (tiers/packages, duration, benefits, samagri included), <code>CONSULTATION</code> (Astrology/Vastu/Purohit), and <code>PHYSICAL_PRODUCT</code> (inventory, SKU, weight, HSN/SAC tax class).</td>
+                <td><span class="dep-tag">F01</span> <span class="dep-tag">F04</span></td>
+                <td>4–5 days</td>
+              </tr>
+              <tr data-phase="P1">
+                <td><strong>F06</strong><br/><span class="badge badge-alt">Phase 1</span></td>
+                <td><strong>Storefront Pages &amp; Search</strong></td>
+                <td>Homepage, Category/Goal filters (Health, Wealth, Marriage, Dosh Nivaran, Homam, Shop), Product/Puja Detail Pages with variant selectors, FAQs, Reviews, and PostgreSQL full-text search (ISR cached).</td>
+                <td><span class="dep-tag">F02</span> <span class="dep-tag">F05</span></td>
+                <td>6–7 days</td>
+              </tr>
+
+              <tr data-phase="P2">
+                <td><strong>F07</strong><br/><span class="badge badge-brand">Phase 2</span></td>
+                <td><strong>Multi-Currency &amp; Geo-IP Engine</strong></td>
+                <td>6-hour cron FX sync (Frankfurter primary → ExchangeRate-API fallback) stored in Postgres + Redis; edge <code>CF-IPCountry</code> middleware cookie; UI switcher; manual per-SKU USD override support; zero AJAX bloat.</td>
+                <td><span class="dep-tag">F01</span> <span class="dep-tag">F05</span> <span class="dep-tag">F06</span></td>
+                <td>3–4 days</td>
+              </tr>
+              <tr data-phase="P2">
+                <td><strong>F08</strong><br/><span class="badge badge-brand">Phase 2</span></td>
+                <td><strong>Hybrid Cart, Wishlist &amp; Coupons</strong></td>
+                <td>Guest + authenticated persistent cart (merges on login), slide-over Cart Drawer, Wishlist, discount/festival coupon validation (flat/percentage, min order, expiry, usage limits).</td>
+                <td><span class="dep-tag">F03</span> <span class="dep-tag">F05</span> <span class="dep-tag">F07</span></td>
+                <td>4–5 days</td>
+              </tr>
+              <tr data-phase="P2">
+                <td><strong>F09</strong><br/><span class="badge badge-brand">Phase 2</span></td>
+                <td><strong>Checkout &amp; Payment Gateway</strong></td>
+                <td>Address &amp; shipping calculator (for physical items), GST/export tax calculation, immutable order price snapshot in INR/USD, Razorpay Checkout integration (UPI/Cards/Global USD), idempotent signed webhook handler + refund flow.</td>
+                <td><span class="dep-tag">F03</span> <span class="dep-tag">F07</span> <span class="dep-tag">F08</span></td>
+                <td>5–6 days</td>
+              </tr>
+
+              <tr data-phase="P3">
+                <td><strong>F10</strong><br/><span class="badge badge-rec">Phase 3</span></td>
+                <td><strong>Ritual &amp; Consultation Booking Engine</strong></td>
+                <td>Structured Sankalp intake (Devotee name, Gotra, Nakshatra, family members, prayer intention), preferred date/muhurat slot picker, Astrology birth chart fields (DOB, TOB, POB), Vastu floorplan upload (R2), automated reminder cron emails.</td>
+                <td><span class="dep-tag">F04</span> <span class="dep-tag">F08</span> <span class="dep-tag">F09</span></td>
+                <td>6–7 days</td>
+              </tr>
+              <tr data-phase="P3">
+                <td><strong>F11</strong><br/><span class="badge badge-rec">Phase 3</span></td>
+                <td><strong>Automated GST &amp; USD PDF Invoicing</strong></td>
+                <td>Sequential FY invoice numbering (<code>VV/26-27/0001</code>), intra-state (CGST+SGST) vs inter-state (IGST) vs zero-rated USD export rules, server-side <code>@react-pdf/renderer</code> PDF generation, R2 archive, instant email attachment on payment capture.</td>
+                <td><span class="dep-tag">F04</span> <span class="dep-tag">F09</span></td>
+                <td>4–5 days</td>
+              </tr>
+
+              <tr data-phase="P4">
+                <td><strong>F12</strong><br/><span class="badge badge-alt">Phase 4</span></td>
+                <td><strong>Devotee Account Portal</strong></td>
+                <td>Order history, upcoming booked pujas &amp; livestream/video recording links, downloadable GST invoices, reusable Family/Gotra/Birth-Chart profiles (1-click repeat bookings), saved shipping addresses, Wishlist.</td>
+                <td><span class="dep-tag">F03</span> <span class="dep-tag">F10</span> <span class="dep-tag">F11</span></td>
+                <td>4–5 days</td>
+              </tr>
+              <tr data-phase="P4">
+                <td><strong>F13</strong><br/><span class="badge badge-alt">Phase 4</span></td>
+                <td><strong>Admin &amp; Pandit Operations Dashboard</strong></td>
+                <td>RBAC-gated <code>/admin</code>: Catalog CRUD (with INR/USD override), Order fulfillment &amp; tracking updates, Ritual Calendar &amp; Pandit/Astrologer assignment, upload Puja completion photos/videos, Coupon manager, GST monthly CSV export for CA/accounting.</td>
+                <td><span class="dep-tag">F03</span> <span class="dep-tag">F05</span> <span class="dep-tag">F10</span> <span class="dep-tag">F11</span></td>
+                <td>7–9 days</td>
+              </tr>
+
+              <tr data-phase="P5">
+                <td><strong>F14</strong><br/><span class="badge badge-warn">Phase 5</span></td>
+                <td><strong>CMS, Blog &amp; Festival Landing Pages</strong></td>
+                <td>Structured editor for Blog/Vedic Guides and modular Festival Campaign Landing Pages (Diwali, Navratri, Shravan) with countdown timers, special puja bundles, and instant ISR cache invalidation.</td>
+                <td><span class="dep-tag">F02</span> <span class="dep-tag">F04</span> <span class="dep-tag">F13</span></td>
+                <td>4–5 days</td>
+              </tr>
+              <tr data-phase="P5">
+                <td><strong>F15</strong><br/><span class="badge badge-warn">Phase 5</span></td>
+                <td><strong>Legacy Data &amp; Media Migration ETL</strong></td>
+                <td>Automated scripts parsing <code>C:\projects\vidhividhan\local-setup-nov22-2026</code>: import Pujas, Samagri products, categories, descriptions, reviews; batch-convert media to WebP/AVIF into Cloudflare R2; dry-run validation on Vercel Staging.</td>
+                <td><span class="dep-tag">F04</span> <span class="dep-tag">F05</span> <span class="dep-tag">F14</span></td>
+                <td>4–5 days</td>
+              </tr>
+              <tr data-phase="P5">
+                <td><strong>F16</strong><br/><span class="badge badge-warn">Phase 5</span></td>
+                <td><strong>SEO, Structured Data &amp; 301 Redirects</strong></td>
+                <td>Dynamic OpenGraph &amp; canonical metadata, JSON-LD schemas (<code>Product</code>, <code>Service</code>, <code>FAQPage</code>, <code>BreadcrumbList</code>), dynamic XML sitemaps, <code>robots.txt</code>, and complete 301 redirect map from legacy WordPress URLs.</td>
+                <td><span class="dep-tag">F06</span> <span class="dep-tag">F14</span> <span class="dep-tag">F15</span></td>
+                <td>2–3 days</td>
+              </tr>
+
+              <tr data-phase="P6">
+                <td><strong>F17</strong><br/><span class="badge badge-danger">Phase 6</span></td>
+                <td><strong>E2E Testing, Security &amp; Load Verification</strong></td>
+                <td>Playwright E2E suite (INR &amp; USD flows, Puja booking, GST invoice download, Admin flow), Lighthouse &gt;90 audit, k6 load simulation (100+ concurrent users verifying &lt;1.2 GB RAM), OWASP header &amp; webhook security audit.</td>
+                <td><span class="dep-tag">F12</span> <span class="dep-tag">F13</span> <span class="dep-tag">F15</span> <span class="dep-tag">F16</span></td>
+                <td>4–5 days</td>
+              </tr>
+              <tr data-phase="P6">
+                <td><strong>F18</strong><br/><span class="badge badge-danger">Phase 6</span></td>
+                <td><strong>Bluehost VPS Provisioning &amp; Go-Live Cutover</strong></td>
+                <td>Harden Ubuntu VPS, deploy Docker Compose (Caddy + Web + Postgres + Redis + Cron), configure Cloudflare DNS/WAF/Rate-Limits, enable encrypted R2 backups + verify restore drill, switch live Razorpay keys, DNS cutover with 48h active monitoring.</td>
+                <td><span class="dep-tag">F17</span></td>
+                <td>3–4 days</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <div class="callout-title">Critical Path &amp; Timeline Summary</div>
+          <strong>Critical Path:</strong> <code>F01 → F05 → F06 → F07 → F08 → F09 → F10 → F13 → F15 → F17 → F18</code>.<br/>
+          <strong>Parallel Tracks:</strong> <code>F02 (Design System)</code>, <code>F03 (Auth)</code>, and <code>F04 (Media/Email)</code> execute in parallel right after F01; <code>F11 (GST Invoicing)</code> and <code>F12 (User Account)</code> run in parallel with <code>F13 (Admin)</code>; <code>F14 (CMS)</code> runs in parallel with early ETL scripting. Estimated total timeline: <strong>~10–12 weeks</strong> (solo senior engineer/AI-assisted) or <strong>~6–8 weeks</strong> (2-engineer team), with a clickable <strong>MVP on Vercel Staging by Week 5</strong>.
+        </div>
+      </section>
+
+      <!-- 08. RISK MATRIX & SIGN-OFF -->
+      <section id="risk-signoff">
+        <div class="section-header">
+          <div>
+            <span class="section-kicker">Section 08</span>
+            <h2>Legacy Failure Resolution, Risk Register &amp; Charter Sign-Off</h2>
+          </div>
+          <span class="badge badge-rec">Decision Gate</span>
+        </div>
+
+        <h3>8.1 How Vidhividhan 2.0 Permanently Eliminates Legacy Audit Issues</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Legacy Finding (Nov 22, 2026 Audit)</th>
+                <th>Root Cause in WordPress</th>
+                <th>Permanent Architectural Fix in Vidhividhan 2.0</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>F1 &amp; F2:</strong> WOOCS AJAX boot storm &amp; 29,981 DB transient rows</td>
+                <td>Per-visitor PHP AJAX redraws + DB transient buckets</td>
+                <td>Edge <code>CF-IPCountry</code> cookie + 6-hr Redis-cached Frankfurter FX rate. <strong>0 DB writes per visitor.</strong></td>
+              </tr>
+              <tr>
+                <td><strong>F3, F4, F7:</strong> WP-Cron fatals, 104s preload crawls, 46k orphan logs</td>
+                <td>Plugin PSR/Log conflict &amp; visitor-triggered loopback cron</td>
+                <td>Isolated Docker cron worker + Next.js On-Demand ISR revalidation. Zero loopback crawling.</td>
+              </tr>
+              <tr>
+                <td><strong>F5, F6, F8, F9:</strong> Query Monitor in prod, Elementor Safe Mode, CF7 FTP fatal, 15s GST API stall</td>
+                <td>30 competing PHP plugins sharing global runtime</td>
+                <td>Single typed TypeScript codebase, Sentry error monitoring, native <code>@react-pdf/renderer</code> GST PDFs (&lt;150 ms).</td>
+              </tr>
+              <tr>
+                <td><strong>F10, S1, S2:</strong> Bot probes, 125 Apache procs (3 GB+ swap), single proxy IP</td>
+                <td>Prefork PHP memory multiplier &amp; unconfigured proxy headers</td>
+                <td>Cloudflare Edge WAF/Rate-Limit + Caddy trusted proxy headers + lightweight Node 22 standalone (&lt;650 MB RAM).</td>
+              </tr>
+              <tr>
+                <td><strong>Frontend Speed:</strong> 87 scripts &amp; 114 CSS stylesheets on homepage</td>
+                <td>WoodMart + Elementor + 30 plugins injecting global assets</td>
+                <td>React Server Components + purged Tailwind v4 CSS (~20 KB) + WebP/AVIF on Cloudflare R2.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>8.2 Key Project Risks &amp; Mitigations</h3>
+        <div class="grid-3">
+          <div class="card">
+            <h4>SEO Ranking Drop at Cutover</h4>
+            <p style="font-size:0.86rem;"><strong>Mitigation:</strong> Extract every indexed WordPress URL from the backup &amp; Google Search Console; deploy automated 301 redirects in Next.js middleware before DNS cutover; preserve canonical titles and JSON-LD schema.</p>
+          </div>
+          <div class="card">
+            <h4>International USD Payment Approvals</h4>
+            <p style="font-size:0.86rem;"><strong>Mitigation:</strong> Verify Razorpay International Payments &amp; e-FIRC KYC activation during Phase 0/1 (not Phase 6!) since bank/RBI cross-border checks can take 1–2 weeks.</p>
+          </div>
+          <div class="card">
+            <h4>GST Tax Rule Edge Cases</h4>
+            <p style="font-size:0.86rem;"><strong>Mitigation:</strong> Confirm HSN/SAC codes and taxability of Religious Services vs Physical Pooja Samagri vs Export of Services (LUT/Zero-rated USD) with Vidhividhan's Chartered Accountant during Phase 1.</p>
+          </div>
+        </div>
+
+        <h3>8.3 Decisions Required to Kick Off Phase 0</h3>
+        <p>Please review and confirm the five charter decisions below before we initialize the repository and begin Phase 0 implementation:</p>
+
+        <div class="decision-item">
+          <div class="decision-num">1</div>
+          <div>
+            <strong>Tech Stack Strategy (Aligned):</strong> Start with <strong>Option A</strong> (Next.js App Router + PostgreSQL/Drizzle + Modular Custom Engine) with the 4 Day-1 upgrade guardrails in place, enabling a low-effort evolution to <strong>Option E (Hybrid A + B with Payload CMS 3.0)</strong> as CMS/SEO/marketing demands grow. <em>(Options C &amp; D ruled out.)</em>
+          </div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">2</div>
+          <div>
+            <strong>Approve Code Repository:</strong> Confirm <strong>GitHub Organization</strong> (Private repo, ~2,000 free CI minutes/mo, native Vercel integration &amp; GHCR) over Bitbucket.
+          </div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">3</div>
+          <div>
+            <strong>Confirm Payment &amp; Services Tier:</strong> Confirm <strong>Razorpay</strong> (INR + USD), <strong>Frankfurter + ExchangeRate-API</strong> (FX), <strong>Resend</strong> (Email), <strong>Better Auth</strong> (IAM), and <strong>Cloudflare R2 + Free WAF</strong>.
+          </div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">4</div>
+          <div>
+            <strong>Confirm Multi-Currency Pricing Rule:</strong> Should international USD prices be <em>auto-converted from INR with a configurable markup/rounding rule</em> (e.g., round to nearest $1), or <em>explicitly overridden per Puja/Product</em> (with auto-convert as fallback)? Our design supports both seamlessly.
+          </div>
+        </div>
+        <div class="decision-item">
+          <div class="decision-num">5</div>
+          <div>
+            <strong>Confirm Bluehost VPS Specs &amp; Legacy Migration Scope:</strong> Confirm whether to migrate <em>catalog + media + blog content only</em> (clean start for user accounts/orders) or also import <em>historical WooCommerce customer/order records</em> from <code>local-setup-nov22-2026</code>.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // 1. Tab Switching (Stack Variations)
+    document.querySelectorAll('[data-tab-group="stack-vars"] .tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const group = btn.closest('[data-tab-group]');
+        group.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-tab');
+        ['var-a', 'var-b', 'var-c', 'var-d', 'var-e'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle('active', id === targetId);
+        });
+      });
+    });
+
+    // 2. Interactive Cost Stage Calculator
+    const costStages = {
+      dev: {
+        total: "$0 / mo",
+        title: "Stage 1: Development, Preview & Client UAT (Vercel)",
+        items: [
+          ["Hosting & Previews", "Vercel Hobby (Free)", "$0 / mo"],
+          ["PostgreSQL Database", "Neon Free (1 GB, 10 branches)", "$0 / mo"],
+          ["Redis Cache", "Upstash Free (500k cmds/mo)", "$0 / mo"],
+          ["Currency Converter", "Frankfurter + ExchangeRate-API Free", "$0 / mo"],
+          ["Email (Transactional)", "Resend Free (3,000 emails/mo)", "$0 / mo"],
+          ["IAM / Authentication", "Better Auth (Open Source, self-hosted)", "$0 / mo"],
+          ["Media & Backups", "Cloudflare R2 Free (10 GB, $0 egress)", "$0 / mo"],
+          ["Repo & CI/CD", "GitHub Free (~2,000 private min/mo)", "$0 / mo"],
+          ["Payments (Test Mode)", "Razorpay Sandbox", "$0 / mo"]
+        ],
+        note: "100% zero-cost development and staging workflow. Zero credit card lock-in for core APIs."
+      },
+      launch: {
+        total: "$0 APIs + Bluehost VPS",
+        title: "Stage 2: Production Launch (Up to ~15k visits / 300 orders/mo on Bluehost VPS)",
+        items: [
+          ["App + PostgreSQL + Redis", "Docker Compose on Bluehost VPS (4–8 GB RAM)", "Your VPS Plan (~$25–$55/mo)"],
+          ["WAF, CDN, SSL & Geo-IP", "Cloudflare Free Plan", "$0 / mo"],
+          ["Currency Converter", "Frankfurter (cached every 6h = ~120 calls/mo)", "$0 / mo"],
+          ["Email (Transactional)", "Resend Free (up to 3,000 emails/mo)", "$0 / mo"],
+          ["IAM / Authentication", "Better Auth on VPS PostgreSQL", "$0 / mo"],
+          ["Media & Encrypted Backups", "Cloudflare R2 Free Tier (≤ 10 GB, $0 egress)", "$0 / mo"],
+          ["Error Monitoring & Analytics", "Sentry Free (5k/mo) + Umami self-hosted", "$0 / mo"],
+          ["Payment Processing", "Razorpay (Pay-as-you-go transaction MDR only)", "2% INR / ~3–3.5% USD"]
+        ],
+        note: "Incremental third-party SaaS/API cost at launch is literally $0/mo beyond your Bluehost VPS subscription and standard payment gateway transaction fees."
+      },
+      growth: {
+        total: "~$25–$45 / mo APIs + VPS",
+        title: "Stage 3: Growth Scale (~50k–100k visits / 1,000+ orders/mo)",
+        items: [
+          ["App + PostgreSQL + Redis", "Bluehost VPS (8 GB RAM / 4 vCPU)", "Your VPS Plan (~$50–$80/mo)"],
+          ["WAF, CDN & Edge Caching", "Cloudflare Free (or Pro $20/mo optional)", "$0 – $20 / mo"],
+          ["Currency Converter", "Frankfurter + ExchangeRate-API Free (still ~120 calls/mo)", "$0 / mo"],
+          ["Email (10k–50k/mo)", "Resend Pro ($20/mo) OR Amazon SES (~$1–$5/mo)", "$5 – $20 / mo"],
+          ["IAM / Authentication", "Better Auth (Unlimited users, zero per-MAU fee)", "$0 / mo"],
+          ["Media & Backups (~50 GB)", "Cloudflare R2 ($0.015–$0.0185/GB, $0 egress)", "~$1 / mo"],
+          ["Observability & Backups", "Sentry Free/Team + Umami self-hosted", "$0 – $26 / mo"],
+          ["Payment Processing", "Razorpay (+ optional Stripe international)", "Per-transaction MDR"]
+        ],
+        note: "Because Auth, DB, Redis, GST PDFs, and FX caching are self-hosted/cached, costs stay remarkably flat even at 5×–10× growth."
+      }
+    };
+
+    function renderCostStage(stageKey) {
+      const data = costStages[stageKey];
+      document.getElementById('cost-summary-pill').innerHTML = `Est. Monthly Cost: <span>${data.total}</span>`;
+      const rows = data.items.map(([k, v, c]) =>
+        `<tr><td style="font-weight:600; color:var(--ink);">${k}</td><td>${v}</td><td style="font-weight:700; color:var(--accent); text-align:right; white-space:nowrap;">${c}</td></tr>`
+      ).join('');
+      document.getElementById('cost-stage-detail').innerHTML = `
+        <h4 style="margin-bottom:8px;">${data.title}</h4>
+        <table style="width:100%; border-collapse:collapse; font-size:0.86rem;">
+          <tbody>${rows}</tbody>
+        </table>
+        <div style="margin-top:10px; font-size:0.82rem; color:var(--ink-muted);"><strong>Takeaway:</strong> ${data.note}</div>
+      `;
+    }
+
+    document.querySelectorAll('[data-cost-stage]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cost-stage]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderCostStage(btn.getAttribute('data-cost-stage'));
+      });
+    });
+    renderCostStage('dev');
+
+    // 3. Feature Phase Filter
+    document.querySelectorAll('#phase-filters .phase-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('#phase-filters .phase-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const phase = chip.getAttribute('data-phase');
+        document.querySelectorAll('#feature-table tbody tr').forEach(row => {
+          row.style.display = (phase === 'all' || row.getAttribute('data-phase') === phase) ? '' : 'none';
+        });
+      });
+    });
+
+    // 4. Sidebar Scroll-Spy
+    const sections = document.querySelectorAll('main section[id]');
+    const navLinks = document.querySelectorAll('.toc a');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + entry.target.id));
+        }
+      });
+    }, { rootMargin: '-18% 0px -68% 0px' });
+    sections.forEach(sec => observer.observe(sec));
+  </script>
+</body>
+</html>

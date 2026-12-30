@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { Search } from "lucide-react";
 import { CatalogCard } from "@/components/catalog/catalog-card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { listCatalogItems } from "@/modules/catalog/catalog.service";
 import type { CatalogArchetype, CatalogSortOption } from "@/modules/catalog/catalog.types";
+import { getActiveFxRate, getRequestCurrency } from "@/modules/currency/fx.service";
 
 export const metadata: Metadata = {
   title: "Search Pujas, Consultations & Pooja Samagri",
@@ -30,8 +30,11 @@ interface PageProps {
 }
 
 export default async function SearchPage({ searchParams }: PageProps) {
-  const [params, cookieStore] = await Promise.all([searchParams, cookies()]);
-  const currency = cookieStore.get("vv_currency")?.value === "USD" ? "USD" : "INR";
+  const [params, currency, fx] = await Promise.all([
+    searchParams,
+    getRequestCurrency(),
+    getActiveFxRate(),
+  ]);
 
   const activeArchetype =
     params.archetype === "PUJA_RITUAL" ||
@@ -122,7 +125,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
       {items.length > 0 ? (
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
-            <CatalogCard key={item.id} item={item} currency={currency} />
+            <CatalogCard key={item.id} item={item} currency={currency} inrPerUsd={fx.inrPerUsd} />
           ))}
         </div>
       ) : (

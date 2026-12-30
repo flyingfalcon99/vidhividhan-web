@@ -59,6 +59,16 @@ export function Footer() {
                 Admin Operations Portal
               </Link>
             </li>
+            <li>
+              <a href="/tracker.html" className="hover:text-white transition-colors">
+                Live Milestone Tracker
+              </a>
+            </li>
+            <li>
+              <a href="/charter.html" className="hover:text-white transition-colors">
+                Project Charter &amp; Architecture
+              </a>
+            </li>
           </ul>
         </div>
       </div>

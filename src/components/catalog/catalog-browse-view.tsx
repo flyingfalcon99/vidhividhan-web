@@ -20,6 +20,7 @@ export interface CatalogBrowseViewProps {
   items: CatalogItemSummary[];
   total: number;
   currency: SupportedCurrency;
+  inrPerUsd?: number;
   categories: CatalogCategoryDto[];
   goals: readonly LifeGoal[];
   deities: string[];
@@ -39,6 +40,7 @@ export function CatalogBrowseView({
   items,
   total,
   currency,
+  inrPerUsd,
   categories,
   goals,
   deities,
@@ -90,7 +92,7 @@ export function CatalogBrowseView({
         {items.length > 0 ? (
           <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
-              <CatalogCard key={item.id} item={item} currency={currency} />
+              <CatalogCard key={item.id} item={item} currency={currency} inrPerUsd={inrPerUsd} />
             ))}
           </div>
         ) : (

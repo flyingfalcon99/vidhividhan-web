@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { CatalogDetailView } from "@/components/catalog/catalog-detail-view";
 import { getCatalogItemBySlug, getRelatedCatalogItems } from "@/modules/catalog/catalog.service";
+import { getActiveFxRate, getRequestCurrency } from "@/modules/currency/fx.service";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -21,8 +21,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function ShopDetailPage({ params }: PageProps) {
-  const [{ slug }, cookieStore] = await Promise.all([params, cookies()]);
-  const currency = cookieStore.get("vv_currency")?.value === "USD" ? "USD" : "INR";
+  const [{ slug }, currency, fx] = await Promise.all([
+    params,
+    getRequestCurrency(),
+    getActiveFxRate(),
+  ]);
 
   const item = await getCatalogItemBySlug(slug);
   if (!item || item.archetype !== "PHYSICAL_PRODUCT") {
@@ -34,5 +37,7 @@ export default async function ShopDetailPage({ params }: PageProps) {
     3
   );
 
-  return <CatalogDetailView item={item} related={related} currency={currency} />;
+  return (
+    <CatalogDetailView item={item} related={related} currency={currency} inrPerUsd={fx.inrPerUsd} />
+  );
 }

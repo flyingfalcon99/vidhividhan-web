@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { CatalogBrowseView } from "@/components/catalog/catalog-browse-view";
 import {
   listAvailableDeities,
@@ -7,6 +6,7 @@ import {
   listCategories,
 } from "@/modules/catalog/catalog.service";
 import type { CatalogSortOption, LifeGoal } from "@/modules/catalog/catalog.types";
+import { getActiveFxRate, getRequestCurrency } from "@/modules/currency/fx.service";
 
 export const metadata: Metadata = {
   title: "Online Poojas, Homams & Vedic Rituals",
@@ -34,8 +34,11 @@ interface PageProps {
 }
 
 export default async function PujasPage({ searchParams }: PageProps) {
-  const [params, cookieStore] = await Promise.all([searchParams, cookies()]);
-  const currency = cookieStore.get("vv_currency")?.value === "USD" ? "USD" : "INR";
+  const [params, currency, fx] = await Promise.all([
+    searchParams,
+    getRequestCurrency(),
+    getActiveFxRate(),
+  ]);
 
   const [{ items, total, query }, categories, deities] = await Promise.all([
     listCatalogItems({
@@ -59,6 +62,7 @@ export default async function PujasPage({ searchParams }: PageProps) {
       items={items}
       total={total}
       currency={currency}
+      inrPerUsd={fx.inrPerUsd}
       categories={categories}
       goals={PUJA_GOALS}
       deities={deities}

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { Flame, Globe, Search, User } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { Flame, Search, User } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { CartButton } from "@/components/cart/cart-button";
+import { CurrencySwitcher } from "@/components/shared/currency-switcher";
 import { getServerSession } from "@/modules/auth/rbac";
 
 const NAV_LINKS = [
@@ -55,20 +56,17 @@ export async function Navbar() {
           </Link>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2.5">
-          <Badge
-            variant="neutral"
-            className="hidden sm:inline-flex"
-            title="Auto-detected via edge Geo-IP"
-          >
-            <Globe className="h-3.5 w-3.5 text-saffron" />
-            {currency}
-          </Badge>
+        <div className="flex shrink-0 items-center gap-2">
+          <CurrencySwitcher currentCurrency={currency} className="hidden sm:inline-flex" />
+
+          <CartButton />
 
           {session ? (
             <Link href="/account" className={buttonVariants({ variant: "outline", size: "sm" })}>
               <User className="h-4 w-4" />
-              {session.user.name?.split(" ")[0] || "Account"}
+              <span className="hidden sm:inline">
+                {session.user.name?.split(" ")[0] || "Account"}
+              </span>
             </Link>
           ) : (
             <Link href="/login" className={buttonVariants({ variant: "primary", size: "sm" })}>

@@ -667,6 +667,7 @@
       </nav>
 
       <div class="sidebar-footer">
+        <a class="btn-side" href="/charter.html">Open Project Charter</a>
         <a class="btn-side" href="/">Open Vidhividhan Storefront</a>
         <button class="btn-side" onclick="window.print()">Print / Save PDF</button>
       </div>
@@ -693,9 +694,9 @@
       <div class="kpi-grid">
         <div class="kpi-card">
           <div class="kpi-label">Active Milestones Done</div>
-          <div class="kpi-value" id="kpi-overall-pct">71%</div>
-          <div class="kpi-sub" id="kpi-overall-sub">39 of 55 active items done</div>
-          <div class="progress-track"><div class="progress-fill" id="kpi-overall-bar" style="width:71%"></div></div>
+          <div class="kpi-value" id="kpi-overall-pct">80%</div>
+          <div class="kpi-sub" id="kpi-overall-sub">44 of 55 active items done</div>
+          <div class="progress-track"><div class="progress-fill" id="kpi-overall-bar" style="width:80%"></div></div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">External Dependencies</div>
@@ -1042,11 +1043,11 @@
                   <span class="item-note">Live at <code>https://vidhividhan-web.vercel.app</code> (free Hobby tier for E2E dev/QA testing).</span>
                 </div>
               </li>
-              <li class="check-item" data-status="todo">
-                <span class="box box-todo"></span>
+              <li class="check-item" data-status="done">
+                <span class="box box-done">&#10003;</span>
                 <div class="item-body">
                   <span class="item-title">FX Rate API integration (Frankfurter primary &rarr; ExchangeRate-API fallback)</span>
-                  <span class="item-note">Phase 2 (F07): 6-hour cron sync into Postgres + Upstash Redis; $0 free tier.</span>
+                  <span class="item-note">Live synced (<code>1 USD = &#8377;93.68</code> via Frankfurter) into Neon <code>commerce.fx_rate</code> &amp; Upstash Redis (6h Vercel Cron in <code>vercel.json</code>).</span>
                 </div>
               </li>
               <li class="check-item" data-status="todo">
@@ -1280,11 +1281,11 @@
                 <span class="dep-list">Deps: F01, F05, F06</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">6-hour FX sync cron (Frankfurter primary &rarr; ExchangeRate-API fallback)</span>
-                    <span class="item-note">Persist rates in Postgres + Upstash Redis; interactive Navbar INR/USD switcher + per-SKU manual USD override.</span>
+                    <span class="item-note">Persisted in Neon <code>commerce.fx_rate</code> + Upstash Redis (<code>/api/cron/fx-sync</code> + <code>vercel.json</code>); interactive Navbar <code>CurrencySwitcher</code> (INR &harr; USD) &amp; per-SKU manual USD override.</span>
                   </div>
                 </li>
               </ul>
@@ -1296,11 +1297,11 @@
                 <span class="dep-list">Deps: F03, F05, F07</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">Guest + authenticated persistent cart (merges on sign-in), slide-over Cart Drawer &amp; Wishlist</span>
-                    <span class="item-note">Supports mixed carts (rituals + consultations + physical samagri) and flat/percentage coupon rules.</span>
+                    <span class="item-note">Supports mixed carts, slide-over <code>CartDrawer</code>, <code>/cart</code>, <code>WishlistButton</code>, and seeded festival coupons (<code>SHUBH10</code>, <code>WELCOME250</code>, <code>FESTIVAL15</code>).</span>
                   </div>
                 </li>
               </ul>
@@ -1312,18 +1313,18 @@
                 <span class="dep-list">Deps: F03, F07, F08</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">Checkout flow, shipping calculator (physical items) &amp; GST/export tax snapshot</span>
-                    <span class="item-note">Immutable order pricing snapshot in INR or USD at checkout time.</span>
+                    <span class="item-note"><code>/checkout</code> &amp; <code>/booking/[orderId]</code> lock immutable INR/USD price, FX, shipping, and CGST+SGST / IGST / zero-rated USD export snapshots in Neon.</span>
                   </div>
                 </li>
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">Razorpay Checkout (UPI/Cards/Global USD) + idempotent signed webhook &amp; refund handler</span>
-                    <span class="item-note">Verified end-to-end in Razorpay Test Mode on local &amp; Vercel staging.</span>
+                    <span class="item-note">Vendor-agnostic <code>payment.adapter.ts</code> (Razorpay + Dev Simulated Checkout fallback), HMAC-SHA256 verification, idempotent <code>/api/webhooks/razorpay</code>, and 18 new unit tests (41/41 passing).</span>
                   </div>
                 </li>
               </ul>
@@ -1604,6 +1605,11 @@
               <td>2026-12-30</td>
               <td><strong>Phase 1 (F05â€“F06)</strong></td>
               <td>Built &amp; seeded Unified Catalog (<code>catalog_category</code>, <code>catalog_item</code>, <code>catalog_variant</code>, <code>catalog_review</code> + Postgres FTS GIN index on Neon: 8 categories, 12 offerings, 27 tiers, 24 reviews), REST APIs (<code>/api/catalog</code>, <code>/api/catalog/[slug]</code>), Storefront pages (<code>/pujas</code>, <code>/consultations</code>, <code>/shop</code>, <code>/search</code>, PDPs, Homepage Featured Offerings), and published live tracker at <code>/tracker.html</code>. Verified <code>23/23</code> Vitest tests, <code>0</code> lint/type errors, production build, and live route probes. <strong>Phase 1 (F05â€“F06) 100% complete!</strong></td>
+            </tr>
+            <tr>
+              <td>2026-12-30</td>
+              <td><strong>Phase 2 (F07â€“F09)</strong></td>
+              <td>Built Multi-Currency live FX engine (Frankfurter &rarr; ExchangeRate-API, 6h Vercel Cron, Upstash Redis + Neon, interactive Navbar <code>CurrencySwitcher</code>), Hybrid Guest+Auth Cart (auto-merge on login), slide-over <code>CartDrawer</code>, Wishlist, seeded Coupons (<code>SHUBH10</code>, <code>WELCOME250</code>, <code>FESTIVAL15</code>), GST &amp; Shipping Tax Engine, Razorpay + Dev Checkout adapter, idempotent webhooks, <code>/cart</code>, <code>/checkout</code>, <code>/booking/[orderId]</code>, published cross-linked <code>/charter.html</code>, and authored <code>docs/P3-P5-PARALLEL-EXECUTION-PLAN.md</code>. Verified <code>41/41</code> Vitest tests &amp; live E2E checkout flow. <strong>Phase 2 (F07â€“F09) 100% complete!</strong></td>
             </tr>
           </tbody>
         </table>

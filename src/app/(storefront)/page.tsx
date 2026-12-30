@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { ArrowRight } from "lucide-react";
 import { BlockRenderer } from "@/components/blocks/block-renderer";
 import { CatalogCard } from "@/components/catalog/catalog-card";
 import { getFeaturedOfferings } from "@/modules/catalog/catalog.service";
 import { getHomePageContent } from "@/modules/cms/cms.service";
+import { getActiveFxRate, getRequestCurrency } from "@/modules/currency/fx.service";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getHomePageContent();
@@ -16,12 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const [page, featured, cookieStore] = await Promise.all([
+  const [page, featured, currency, fx] = await Promise.all([
     getHomePageContent(),
     getFeaturedOfferings(6),
-    cookies(),
+    getRequestCurrency(),
+    getActiveFxRate(),
   ]);
-  const currency = cookieStore.get("vv_currency")?.value === "USD" ? "USD" : "INR";
 
   const faqBlocks = page.blocks.filter((b) => b.type === "faq");
   const primaryBlocks = page.blocks.filter((b) => b.type !== "faq");
@@ -57,7 +57,12 @@ export default async function HomePage() {
 
             <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {featured.map((item) => (
-                <CatalogCard key={item.id} item={item} currency={currency} />
+                <CatalogCard
+                  key={item.id}
+                  item={item}
+                  currency={currency}
+                  inrPerUsd={fx.inrPerUsd}
+                />
               ))}
             </div>
           </div>
