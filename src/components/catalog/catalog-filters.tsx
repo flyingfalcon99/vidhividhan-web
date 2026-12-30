@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpDown, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
+import { ArrowUpDown, ChevronDown, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -167,14 +167,14 @@ export function CatalogFilters({
 
           <label className="relative inline-flex items-center">
             <ArrowUpDown
-              className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-ink-muted"
+              className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
               aria-hidden="true"
             />
             <span className="sr-only">Sort offerings</span>
             <select
               value={activeSort}
               onChange={(e) => navigateWithUpdates({ sort: e.target.value })}
-              className="h-10 appearance-none rounded-lg border border-sand-border bg-canvas pl-8 pr-8 text-xs font-semibold text-ink transition-colors hover:border-saffron/50 focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/30 cursor-pointer"
+              className="h-10 appearance-none rounded-lg border border-sand-border bg-canvas py-2 pl-8 pr-8 text-xs font-semibold leading-5 text-ink transition-colors hover:border-saffron/50 focus:border-saffron focus:outline-none focus:ring-2 focus:ring-saffron/30 cursor-pointer"
             >
               {SORT_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -182,6 +182,10 @@ export function CatalogFilters({
                 </option>
               ))}
             </select>
+            <ChevronDown
+              className="pointer-events-none absolute top-1/2 right-2.5 h-3.5 w-3.5 -translate-y-1/2 text-ink-muted"
+              aria-hidden="true"
+            />
           </label>
 
           {hasActiveFilters ? (
