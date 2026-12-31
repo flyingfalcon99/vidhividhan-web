@@ -5,6 +5,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { CartButton } from "@/components/cart/cart-button";
 import { BrandLogo } from "@/components/shared/brand-logo";
 import { CurrencySwitcher } from "@/components/shared/currency-switcher";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { getServerSession } from "@/modules/auth/rbac";
 
 const NAV_LINKS = [
@@ -52,6 +53,8 @@ export async function Navbar() {
 
         <div className="flex shrink-0 items-center gap-2">
           <CurrencySwitcher currentCurrency={currency} className="hidden sm:inline-flex" />
+
+          <ThemeToggle />
 
           <CartButton />
 

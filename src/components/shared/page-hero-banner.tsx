@@ -60,22 +60,10 @@ export function PageHeroBanner({
           )}
           priority
         />
-        {/* Desktop parchment gradient: full legibility on left, clear visual showcase on right */}
-        <div
-          className="absolute inset-0 hidden sm:block"
-          style={{
-            background:
-              "linear-gradient(90deg, rgba(253,248,240,0.97) 0%, rgba(253,248,240,0.93) 48%, rgba(253,248,240,0.36) 76%, rgba(253,248,240,0.08) 100%)",
-          }}
-        />
-        {/* Mobile parchment gradient: warm top-to-bottom veil so headlines stay crisp */}
-        <div
-          className="absolute inset-0 sm:hidden"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(253,248,240,0.96) 0%, rgba(253,248,240,0.90) 65%, rgba(253,248,240,0.68) 100%)",
-          }}
-        />
+        {/* Desktop gradient: full legibility on left, clear visual showcase on right */}
+        <div className="hero-banner-scrim absolute inset-0 hidden sm:block" />
+        {/* Mobile gradient: warm top-to-bottom veil so headlines stay crisp */}
+        <div className="hero-banner-scrim-mobile absolute inset-0 sm:hidden" />
       </div>
 
       {/* Foreground Editorial Content */}

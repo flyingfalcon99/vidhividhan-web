@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: var(--font-playfair), Georgia, Cambria, "Times New Roman", serif;
 
-  /* Vidhividhan Warm Temple Devotional Palette */
+  /* Vidhividhan Warm Temple Devotional Palette (Light — Default) */
   --color-canvas: #fdf8f0;
   --color-surface: #fffdf9;
   --color-sand: #f6ecdc;
@@ -19,6 +21,62 @@
   --color-teal-soft: #ecfdf5;
 }
 
+/* Warm Temple Sanctum Dark Mode (Opt-in via html.dark toggle) */
+html.dark {
+  color-scheme: dark;
+  --color-canvas: #160c08;
+  --color-surface: #21130d;
+  --color-sand: #2c1a12;
+  --color-sand-border: #42281c;
+  --color-ink: #faf1e4;
+  --color-ink-muted: #cab39f;
+  --color-saffron: #e06a26;
+  --color-saffron-hover: #f07b36;
+  --color-saffron-soft: rgba(224, 106, 38, 0.16);
+  --color-gold: #e5a93c;
+  --color-teal-trust: #2dd4bf;
+  --color-teal-soft: rgba(45, 212, 191, 0.14);
+}
+
+/* Editorial Hero Banner Scrim — adapts smoothly between Light Parchment & Dark Sanctum */
+.hero-banner-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(253, 248, 240, 0.97) 0%,
+    rgba(253, 248, 240, 0.93) 48%,
+    rgba(253, 248, 240, 0.36) 76%,
+    rgba(253, 248, 240, 0.08) 100%
+  );
+}
+
+.hero-banner-scrim-mobile {
+  background: linear-gradient(
+    180deg,
+    rgba(253, 248, 240, 0.96) 0%,
+    rgba(253, 248, 240, 0.9) 65%,
+    rgba(253, 248, 240, 0.68) 100%
+  );
+}
+
+html.dark .hero-banner-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(22, 12, 8, 0.97) 0%,
+    rgba(22, 12, 8, 0.92) 48%,
+    rgba(22, 12, 8, 0.42) 76%,
+    rgba(22, 12, 8, 0.15) 100%
+  );
+}
+
+html.dark .hero-banner-scrim-mobile {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 12, 8, 0.95) 0%,
+    rgba(22, 12, 8, 0.88) 65%,
+    rgba(22, 12, 8, 0.62) 100%
+  );
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -29,6 +87,9 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    transition:
+      background-color 180ms ease,
+      color 180ms ease;
   }
 
   h1,

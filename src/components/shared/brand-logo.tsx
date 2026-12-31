@@ -69,20 +69,44 @@ export function BrandLogo({
   }
 
   return (
-    <div className="flex shrink-0 flex-col justify-center">
-      <Image
-        src="/brand/vv-logo-full.png"
-        alt={BRAND_NAME}
-        width={192}
-        height={32}
-        className="h-7 w-auto object-contain sm:h-8"
-        priority
-      />
-      {showTagline ? (
-        <span className="mt-0.5 pl-9 text-[9.5px] font-semibold tracking-wider text-ink-muted sm:pl-10">
-          {BRAND_TAGLINE}
+    <>
+      <div className="flex shrink-0 flex-col justify-center dark:hidden">
+        <Image
+          src="/brand/vv-logo-full.png"
+          alt={BRAND_NAME}
+          width={192}
+          height={32}
+          className="h-7 w-auto object-contain sm:h-8"
+          priority
+        />
+        {showTagline ? (
+          <span className="mt-0.5 pl-9 text-[9.5px] font-semibold tracking-wider text-ink-muted sm:pl-10">
+            {BRAND_TAGLINE}
+          </span>
+        ) : null}
+      </div>
+
+      <div className="hidden shrink-0 items-center gap-2.5 dark:flex">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 p-1 ring-1 ring-amber-300/25">
+          <Image
+            src="/brand/vv-logo-sq.png"
+            alt={BRAND_NAME}
+            width={32}
+            height={32}
+            className="h-7 w-7 object-contain"
+          />
         </span>
-      ) : null}
-    </div>
+        <div className="leading-tight">
+          <span className="block font-serif text-lg font-bold tracking-tight text-ink sm:text-xl">
+            {BRAND_NAME}
+          </span>
+          {showTagline ? (
+            <span className="block text-[10px] font-medium tracking-wide text-gold">
+              {BRAND_TAGLINE}
+            </span>
+          ) : null}
+        </div>
+      </div>
+    </>
   );
 }

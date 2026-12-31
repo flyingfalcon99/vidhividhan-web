@@ -34,13 +34,8 @@ export default async function AccountLayout({
               className="object-cover object-right opacity-90"
               priority
             />
-            <div
-              className="absolute inset-0"
-              style={{
-                background:
-                  "linear-gradient(90deg, rgba(253,248,240,0.97) 0%, rgba(253,248,240,0.92) 48%, rgba(253,248,240,0.28) 78%, rgba(253,248,240,0.08) 100%)",
-              }}
-            />
+            <div className="hero-banner-scrim absolute inset-0 hidden sm:block" />
+            <div className="hero-banner-scrim-mobile absolute inset-0 sm:hidden" />
           </div>
 
           <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-8 sm:py-8">
@@ -61,7 +56,7 @@ export default async function AccountLayout({
               {canAccessAdmin ? (
                 <Link
                   href="/admin"
-                  className="rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-ink/90"
+                  className="rounded-lg bg-ink px-3.5 py-2 text-xs font-semibold text-canvas shadow-xs transition-colors hover:bg-ink/90"
                 >
                   Open Admin Ops
                 </Link>

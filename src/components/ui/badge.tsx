@@ -10,7 +10,7 @@ const badgeVariants = cva(
         saffron: "bg-saffron-soft text-saffron border border-saffron/20",
         trust: "bg-teal-soft text-teal-trust border border-teal-trust/20",
         neutral: "bg-sand text-ink-muted border border-sand-border",
-        dark: "bg-ink text-white",
+        dark: "bg-ink text-canvas",
       },
     },
     defaultVariants: {
