@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  BookOpen,
   CalendarDays,
   FileSpreadsheet,
   Headphones,
   LayoutDashboard,
+  Link2,
   Package,
   ShoppingBag,
   Tag,
@@ -27,6 +29,8 @@ const ADMIN_NAV_ITEMS: readonly AdminNavItem[] = [
   { href: "/admin/orders", label: "Orders & Dispatch", icon: ShoppingBag, adminOnly: true },
   { href: "/admin/catalog", label: "Catalog & Pricing", icon: Package, adminOnly: true },
   { href: "/admin/coupons", label: "Festival Coupons", icon: Tag, adminOnly: true },
+  { href: "/admin/cms", label: "Blog & Festivals", icon: BookOpen, adminOnly: true },
+  { href: "/admin/redirects", label: "SEO 301 Redirects", icon: Link2, adminOnly: true },
   { href: "/admin/reports", label: "GSTR-1 Reports", icon: FileSpreadsheet, adminOnly: true },
   { href: "/admin/support", label: "Support Queue", icon: Headphones, adminOnly: true },
 ];

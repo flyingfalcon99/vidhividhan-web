@@ -18,6 +18,12 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { CatalogArtwork } from "@/components/catalog/catalog-artwork";
 import { CatalogCard } from "@/components/catalog/catalog-card";
+import { JsonLdScript } from "@/components/seo/json-ld-script";
+import {
+  buildBreadcrumbJsonLd,
+  buildCatalogItemJsonLd,
+  buildFaqJsonLd,
+} from "@/modules/seo/json-ld";
 import { PdpFaq } from "@/components/catalog/pdp-faq";
 import { ReviewList } from "@/components/catalog/review-list";
 import { VariantSelector } from "@/components/catalog/variant-selector";
@@ -153,8 +159,21 @@ export function CatalogDetailView({ item, related, currency, inrPerUsd }: Catalo
     }
   }
 
+  const itemPathname = `${sectionHref}/${item.slug}`;
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+      <JsonLdScript
+        data={[
+          buildCatalogItemJsonLd(item, itemPathname),
+          buildFaqJsonLd(item.faqs),
+          buildBreadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: sectionLabel, path: sectionHref },
+            { name: item.title, path: itemPathname },
+          ]),
+        ]}
+      />
       {/* Breadcrumbs */}
       <nav
         aria-label="Breadcrumb"

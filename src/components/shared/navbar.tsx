@@ -10,8 +10,10 @@ import { getServerSession } from "@/modules/auth/rbac";
 const NAV_LINKS = [
   { href: "/pujas", label: "Pooja Services" },
   { href: "/astrology", label: "Astrology" },
-  { href: "/consultations", label: "Consultations" },
   { href: "/shop", label: "Samagri Shop" },
+  { href: "/tirth-yatra", label: "Tirth Yatra" },
+  { href: "/temples", label: "Temples" },
+  { href: "/blog", label: "Gyan Ganga" },
 ] as const;
 
 export async function Navbar() {

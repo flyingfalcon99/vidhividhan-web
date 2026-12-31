@@ -1,13 +1,14 @@
-import { eq } from "drizzle-orm";
+import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { cmsPage } from "@/db/schema";
+import { blogPost, cmsPage, festivalCampaign } from "@/db/schema/cms";
 import { getEnv } from "@/lib/env";
-import type { CmsPageContent, MarketingBlock } from "./cms.types";
+import type { BlogPostDto, CmsPageContent, FestivalCampaignDto, MarketingBlock } from "./cms.types";
 
 /**
  * Day-1 Guardrail #2 (CMS Service Boundary):
- * All storefront pages load marketing/SEO content strictly through this module.
- * - Option A (current): Reads from `commerce.cms_page` with curated fallbacks.
+ * All storefront pages load marketing/SEO, blog (Gyan Ganga), and festival campaign content
+ * strictly through this module.
+ * - Option A (current): Reads from `commerce.cms_page`, `commerce.blog_post`, `commerce.festival_campaign`.
  * - Option E (future): Swap internals here to Payload CMS 3.0 Local API (`payload.find`)
  *   with zero changes to storefront React components.
  */
@@ -26,7 +27,7 @@ const DEFAULT_HOME_PAGE: CmsPageContent = {
       subheading:
         "Connect with verified Vedic pandits and experienced astrologers for personalized online pujas, dosh nivaran homams, Vastu consultations, and pure pooja samagri.",
       primaryCta: { label: "Explore Online Pujas", href: "/pujas" },
-      secondaryCta: { label: "Book Astrology / Vastu", href: "/consultations" },
+      secondaryCta: { label: "Book Astrology / Vastu", href: "/astrology" },
       highlights: [
         "Personalized Sankalp & Live/Recorded Rituals",
         "Seamless INR (UPI/GST) & Global USD Checkout",
@@ -74,29 +75,28 @@ const DEFAULT_HOME_PAGE: CmsPageContent = {
           title: "Dosh Nivaran & Homams",
           subtitle: "Shani, Rahu-Ketu, Manglik, Navagraha Shanti & Vedic fire anushthans.",
           tag: "Vedic Remedies",
-          href: "/pujas",
+          href: "/pujas?goal=dosh-nivaran",
         },
         {
           slug: "astrology-kundali",
-          title: "Astrology & Kundali Readings",
-          subtitle: "Deep Janma Kundali analysis, planetary transit guidance & tailored remedies.",
-          tag: "1-on-1 Session",
-          href: "/consultations",
+          title: "Astrology Charts & Reports",
+          subtitle: "Interactive D1/D9/D10 Kundli preview, PDF reports & 1-on-1 Jyotish readings.",
+          tag: "Jyotish",
+          href: "/astrology",
         },
         {
           slug: "vastu-consultation",
           title: "Vastu Shastra Guidance",
           subtitle: "Harmonize home, office & commercial layouts without structural demolition.",
           tag: "Home & Office",
-          href: "/consultations",
+          href: "/consultations?goal=vastu",
         },
         {
-          slug: "purohit-booking",
-          title: "Purohit & Ceremony Booking",
-          subtitle:
-            "Book learned pandits for Griha Pravesh, Satyanarayan Katha & family samskaras.",
-          tag: "Remote / In-Person",
-          href: "/consultations",
+          slug: "gyan-ganga",
+          title: "Gyan Ganga & Festival Guides",
+          subtitle: "Authentic Vedic articles, Muhurat explainers, and seasonal Anushthan bundles.",
+          tag: "Knowledge Hub",
+          href: "/blog",
         },
         {
           slug: "pooja-samagri-shop",
@@ -124,12 +124,54 @@ const DEFAULT_HOME_PAGE: CmsPageContent = {
         {
           question: "How do I prepare for an Astrology or Vastu consultation?",
           answer:
-            "During checkout, you will submit your date, time, and place of birth for Jyotish readings — or upload your floorplan for Vastu reviews — directly inside your booking form.",
+            "During checkout, you will submit your date, time, and place of birth for Jyotish readings — or upload your floorplan for Vastu reviews — directly inside your booking intake wizard.",
         },
       ],
     },
   ],
 };
+
+function mapBlogPost(row: typeof blogPost.$inferSelect): BlogPostDto {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    excerpt: row.excerpt,
+    contentMdx: row.contentMdx,
+    coverImageUrl: row.coverImageUrl,
+    category: row.category,
+    tags: row.tags ?? [],
+    relatedItemIds: row.relatedItemIds ?? [],
+    authorName: row.authorName,
+    metaTitle: row.metaTitle,
+    metaDescription: row.metaDescription,
+    readingTimeMin: row.readingTimeMin,
+    published: row.published,
+    publishedAt: row.publishedAt ? row.publishedAt.toISOString() : null,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
+
+function mapCampaign(row: typeof festivalCampaign.$inferSelect): FestivalCampaignDto {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    eyebrow: row.eyebrow,
+    heroImageUrl: row.heroImageUrl,
+    startsAt: row.startsAt.toISOString(),
+    endsAt: row.endsAt.toISOString(),
+    featuredItemIds: row.featuredItemIds ?? [],
+    promoCouponCode: row.promoCouponCode,
+    blocks: (row.blocks ?? []) as MarketingBlock[],
+    metaTitle: row.metaTitle,
+    metaDescription: row.metaDescription,
+    published: row.published,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
+}
 
 export async function getPageBySlug(slug: string): Promise<CmsPageContent | null> {
   const { DATABASE_URL } = getEnv();
@@ -137,7 +179,6 @@ export async function getPageBySlug(slug: string): Promise<CmsPageContent | null
   if (DATABASE_URL) {
     try {
       const rows = await getDb().select().from(cmsPage).where(eq(cmsPage.slug, slug)).limit(1);
-
       const record = rows[0];
       if (record && record.published) {
         return {
@@ -149,7 +190,7 @@ export async function getPageBySlug(slug: string): Promise<CmsPageContent | null
         };
       }
     } catch {
-      // Gracefully fall back to curated content if DB hasn't been seeded yet
+      // Gracefully fall back
     }
   }
 
@@ -162,4 +203,80 @@ export async function getPageBySlug(slug: string): Promise<CmsPageContent | null
 
 export async function getHomePageContent(): Promise<CmsPageContent> {
   return (await getPageBySlug("home")) ?? DEFAULT_HOME_PAGE;
+}
+
+export async function listBlogPosts(params?: {
+  category?: string;
+  search?: string;
+  limit?: number;
+}): Promise<BlogPostDto[]> {
+  if (!getEnv().DATABASE_URL) return [];
+  const db = getDb();
+  const conditions = [eq(blogPost.published, true)];
+
+  if (params?.category?.trim()) {
+    conditions.push(eq(blogPost.category, params.category.trim()));
+  }
+
+  if (params?.search?.trim()) {
+    const q = params.search.trim();
+    conditions.push(
+      sql`to_tsvector('english', coalesce(${blogPost.title}, '') || ' ' || coalesce(${blogPost.excerpt}, '') || ' ' || coalesce(${blogPost.contentMdx}, '')) @@ plainto_tsquery('english', ${q})`
+    );
+  }
+
+  const rows = await db
+    .select()
+    .from(blogPost)
+    .where(and(...conditions))
+    .orderBy(desc(blogPost.publishedAt), desc(blogPost.createdAt))
+    .limit(params?.limit ?? 30);
+
+  return rows.map(mapBlogPost);
+}
+
+export async function getBlogPostBySlug(slug: string): Promise<BlogPostDto | null> {
+  if (!getEnv().DATABASE_URL) return null;
+  const db = getDb();
+  const [row] = await db
+    .select()
+    .from(blogPost)
+    .where(and(eq(blogPost.slug, slug), eq(blogPost.published, true)))
+    .limit(1);
+
+  return row ? mapBlogPost(row) : null;
+}
+
+export async function listActiveCampaigns(options?: {
+  includeUpcoming?: boolean;
+}): Promise<FestivalCampaignDto[]> {
+  if (!getEnv().DATABASE_URL) return [];
+  const db = getDb();
+  const now = new Date();
+  const conditions = [eq(festivalCampaign.published, true)];
+
+  if (!options?.includeUpcoming) {
+    conditions.push(gte(festivalCampaign.endsAt, now));
+  }
+
+  const rows = await db
+    .select()
+    .from(festivalCampaign)
+    .where(and(...conditions))
+    .orderBy(desc(festivalCampaign.startsAt))
+    .limit(20);
+
+  return rows.map(mapCampaign);
+}
+
+export async function getFestivalCampaignBySlug(slug: string): Promise<FestivalCampaignDto | null> {
+  if (!getEnv().DATABASE_URL) return null;
+  const db = getDb();
+  const [row] = await db
+    .select()
+    .from(festivalCampaign)
+    .where(and(eq(festivalCampaign.slug, slug), eq(festivalCampaign.published, true)))
+    .limit(1);
+
+  return row ? mapCampaign(row) : null;
 }

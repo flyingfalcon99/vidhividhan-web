@@ -1436,11 +1436,11 @@
                 <span class="dep-list">Deps: F02, F04, F13</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">Structured Blog &amp; Festival Campaign builder (Diwali, Navratri, Shravan) with instant ISR revalidation</span>
-                    <span class="item-note">Served cleanly via <code>cms.service.ts</code> + <code>BlockRenderer</code>.</span>
+                    <span class="item-note">Live via <code>cms.service.ts</code> + <code>BlockRenderer</code> (<code>CountdownBannerBlock</code>, <code>TestimonialStrip</code>): <code>/blog</code> (Gyan Ganga), <code>/festivals</code>, <code>/tirth-yatra</code> &amp; <code>/temples</code> Coming Soon pages, and <code>/admin/cms</code>.</span>
                   </div>
                 </li>
               </ul>
@@ -1452,11 +1452,11 @@
                 <span class="dep-list">Deps: F04, F05, F14</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">Automated import from <code>local-setup-nov22-2026</code> (~290 original media &rarr; R2) &amp; 6 active snippet parity verification</span>
-                    <span class="item-note">Skips ~2,750 redundant WP thumbnails, preserves legacy IDs/URLs, and runs <code>verify-snippets.ts</code> on Vercel Staging.</span>
+                    <span class="item-note">Verified against real Duplicator backup: 72 products, 23 categories, 8 blogs, 286/290 original media audited (skipping thumbnails/dummies), 103 301 redirects imported idempotently to Neon, and <strong>6/6 active WP snippets verified at 100% parity</strong> (incl. Mahalakshmi &amp; WhatsApp widget).</span>
                   </div>
                 </li>
               </ul>
@@ -1468,11 +1468,11 @@
                 <span class="dep-list">Deps: F06, F14, F15</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">OpenGraph metadata, JSON-LD schemas, dynamic XML sitemaps, <code>robots.txt</code> &amp; legacy WordPress 301 map</span>
-                    <span class="item-note">Preserves search rankings across all existing <code>vidhividhan.com</code> URLs.</span>
+                    <span class="item-note">Live: <code>Organization</code>, <code>Service</code>/<code>Product</code>, <code>FAQPage</code>, <code>Article</code> &amp; <code>BreadcrumbList</code> JSON-LD, dynamic <code>/sitemap.xml</code>, <code>/robots.txt</code>, Redis-cached Edge Middleware 301 engine, and <code>/admin/redirects</code>.</span>
                   </div>
                 </li>
               </ul>
@@ -1625,6 +1625,11 @@
               <td>2026-12-30</td>
               <td><strong>Phase 4 (F12–F13)</strong></td>
               <td>Built &amp; pushed 11 new <code>commerce</code> tables (<code>user_address</code>, <code>spiritual_profile</code>, <code>astrological_profile</code>, <code>family_member</code>, <code>life_event_reminder</code>, <code>user_consent</code>, <code>notification_preference</code>, <code>support_ticket</code>, <code>order_fulfillment</code>, <code>ritual_deliverable</code>, <code>admin_audit_log</code>) plus MSG91 SMS adapter stub. Shipped full 15-route <strong>My Vidhividhan</strong> customer portal (3-group desktop sidebar + 5-tab mobile bar, Overview KPIs, consent-gated Spiritual/Astrological/Family profiles, Life Events, Address/B2B GST Book, Privacy &amp; Consent export/deletion gate, Support/Yatra tickets) and role-scoped <strong>Admin &amp; Pandit Operations</strong> center (Catalog CRUD + Report Approval Guard, Coupons, Samagri/Prasadam Dispatch, GSTR-1 Monthly CSV Export, Ritual Calendar + R2 Deliverables, Support Queue). <strong>Phase 4 (F12–F13) 100% complete!</strong></td>
+            </tr>
+            <tr>
+              <td>2026-12-30</td>
+              <td><strong>Phase 5 (F14–F16)</strong></td>
+              <td>Built &amp; pushed 4 new <code>commerce</code> tables (<code>blog_post</code> + FTS GIN index, <code>festival_campaign</code>, <code>url_redirect</code>, <code>legacy_id_map</code>). Shipped <strong>Gyan Ganga</strong> (<code>/blog</code>), zero-deploy <strong>Festival Campaigns</strong> (<code>/festivals</code> with live countdown &amp; ISR), <code>/tirth-yatra</code> &amp; <code>/temples</code> Coming Soon pages, full 6-link top-nav taxonomy, faithful port of legacy WhatsApp support widget (#42), Schema.org JSON-LD (<code>Organization</code>, <code>Product</code>/<code>Service</code>, <code>FAQPage</code>, <code>Article</code>, <code>BreadcrumbList</code>), dynamic <code>/sitemap.xml</code> &amp; <code>/robots.txt</code>, Redis-cached Edge 301 redirects + <code>/admin/cms</code> &amp; <code>/admin/redirects</code>, and ran the real Duplicator ETL against <code>local-setup-nov22-2026</code> (103 legacy 301 rules + legacy blogs imported, 286/290 original attachments audited, <strong>6/6 active WP snippets at 100% parity</strong>). <strong>Phases 0–5 (F01–F16) 100% complete!</strong></td>
             </tr>
           </tbody>
         </table>
