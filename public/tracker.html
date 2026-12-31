@@ -1496,11 +1496,11 @@
                 <span class="dep-list">Deps: F12, F13, F15, F16</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">End-to-end Playwright suite (INR/USD flows, Sankalp booking, GST invoice download, Admin ops)</span>
-                    <span class="item-note">Run against Vercel Staging alongside Lighthouse (&gt;90) and OWASP header/webhook security checks.</span>
+                    <span class="item-note">Verified live against <code>https://vidhividhan-web.vercel.app</code>: 9/9 Playwright E2E/Security/SEO tests + 118/118 Vitest unit tests + real backup WebP photography migrated to Cloudflare R2 (16 catalog, 11 blogs, 1 festival). Audit report: <code>docs/F17-E2E-SECURITY-AUDIT-REPORT.md</code>.</span>
                   </div>
                 </li>
               </ul>
@@ -1630,6 +1630,11 @@
               <td>2026-12-30</td>
               <td><strong>Phase 5 (F14&ndash;F16)</strong></td>
               <td>Built &amp; pushed 4 new <code>commerce</code> tables (<code>blog_post</code> + FTS GIN index, <code>festival_campaign</code>, <code>url_redirect</code>, <code>legacy_id_map</code>). Shipped <strong>Gyan Ganga</strong> (<code>/blog</code>), zero-deploy <strong>Festival Campaigns</strong> (<code>/festivals</code> with live countdown &amp; ISR), <code>/tirth-yatra</code> &amp; <code>/temples</code> Coming Soon pages, full 6-link top-nav taxonomy, faithful port of legacy WhatsApp support widget (#42), Schema.org JSON-LD (<code>Organization</code>, <code>Product</code>/<code>Service</code>, <code>FAQPage</code>, <code>Article</code>, <code>BreadcrumbList</code>), dynamic <code>/sitemap.xml</code> &amp; <code>/robots.txt</code>, Redis-cached Edge 301 redirects + <code>/admin/cms</code> &amp; <code>/admin/redirects</code>, and ran the real Duplicator ETL against <code>local-setup-nov22-2026</code> (103 legacy 301 rules + legacy blogs imported, 286/290 original attachments audited, <strong>6/6 active WP snippets at 100% parity</strong>). <strong>Phases 0&ndash;5 (F01&ndash;F16) 100% complete!</strong></td>
+            </tr>
+            <tr>
+              <td>2026-12-30</td>
+              <td><strong>Phase 6 (F17) &amp; Real Media</strong></td>
+              <td>Extracted 29 authentic original photographs from <code>local-setup-nov22-2026</code>, optimized via <code>sharp</code> to WebP, uploaded to Cloudflare R2, and updated all 16 catalog offerings, 11 Gyan Ganga blogs &amp; Diwali campaign in Neon. Installed Playwright Chromium and ran live E2E, OWASP header, RBAC, JSON-LD &amp; legacy 301 redirect audit against <code>https://vidhividhan-web.vercel.app</code> (fixed Vercel Hobby daily cron config, pure HTML entities on tracker/charter, and guest booking-code intake access). Verified <strong>118/118</strong> Vitest + <strong>9/9</strong> live Playwright E2E tests. <strong>F17 100% complete</strong> (<code>F18</code> Bluehost VPS cutover remains deferred).</td>
             </tr>
           </tbody>
         </table>

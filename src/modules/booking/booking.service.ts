@@ -40,6 +40,7 @@ export interface BookingRequester {
   userId?: string | null;
   email?: string | null;
   role?: string | null;
+  allowGuestByCode?: boolean;
 }
 
 const BOOKING_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -135,6 +136,10 @@ function assertCanAccessBooking(row: HydratedBookingRow, requester: BookingReque
     requester.email &&
     row.orderRow.customerEmail.trim().toLowerCase() === requester.email.trim().toLowerCase()
   ) {
+    return;
+  }
+
+  if (requester.allowGuestByCode && !row.booking.userId && !row.orderRow.userId) {
     return;
   }
 

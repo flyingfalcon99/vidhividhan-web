@@ -80,36 +80,52 @@ export default async function GyanGangaBlogPage({ searchParams }: PageProps) {
       {posts.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {posts.map((post) => (
-            <Card key={post.id} className="flex flex-col justify-between p-6">
-              <div>
-                <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
-                  <Badge variant="saffron">{post.category}</Badge>
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="h-3.5 w-3.5" />
-                    {post.readingTimeMin} min read
-                  </span>
+            <Card key={post.id} className="flex flex-col justify-between overflow-hidden p-0">
+              {post.coverImageUrl ? (
+                <Link
+                  href={`/blog/${post.slug}`}
+                  className="block aspect-[16/9] overflow-hidden bg-sand"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={post.coverImageUrl}
+                    alt={post.title}
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                  />
+                </Link>
+              ) : null}
+              <div className="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs text-ink-muted">
+                    <Badge variant="saffron">{post.category}</Badge>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5" />
+                      {post.readingTimeMin} min read
+                    </span>
+                  </div>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="mt-3 block font-serif text-xl font-bold text-ink transition-colors hover:text-saffron"
+                  >
+                    {post.title}
+                  </Link>
+                  <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-muted">
+                    {post.excerpt}
+                  </p>
                 </div>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="mt-3 block font-serif text-xl font-bold text-ink transition-colors hover:text-saffron"
-                >
-                  {post.title}
-                </Link>
-                <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-ink-muted">
-                  {post.excerpt}
-                </p>
-              </div>
-              <div className="mt-5 flex items-center justify-between border-t border-sand-border pt-4 text-xs">
-                <span className="inline-flex items-center gap-1 text-ink-muted">
-                  <Calendar className="h-3.5 w-3.5" />
-                  {post.publishedAt ? post.publishedAt.slice(0, 10) : post.createdAt.slice(0, 10)}
-                </span>
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="inline-flex items-center gap-1 font-semibold text-saffron hover:underline"
-                >
-                  Read Guide <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                <div className="mt-5 flex items-center justify-between border-t border-sand-border pt-4 text-xs">
+                  <span className="inline-flex items-center gap-1 text-ink-muted">
+                    <Calendar className="h-3.5 w-3.5" />
+                    {post.publishedAt ? post.publishedAt.slice(0, 10) : post.createdAt.slice(0, 10)}
+                  </span>
+                  <Link
+                    href={`/blog/${post.slug}`}
+                    className="inline-flex items-center gap-1 font-semibold text-saffron hover:underline"
+                  >
+                    Read Guide <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
               </div>
             </Card>
           ))}

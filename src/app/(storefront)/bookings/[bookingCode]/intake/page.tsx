@@ -35,7 +35,7 @@ export default async function BookingIntakePage({ params }: PageProps) {
         userId: null,
         email: null,
         role: "customer",
-        allowByCode: true,
+        allowGuestByCode: true,
       };
 
   let booking = null;

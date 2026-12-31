@@ -83,6 +83,17 @@ export default async function BlogDetailPage({ params }: PageProps) {
         </div>
       </header>
 
+      {post.coverImageUrl ? (
+        <div className="mt-6 overflow-hidden rounded-2xl border border-sand-border bg-sand">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={post.coverImageUrl}
+            alt={post.title}
+            className="max-h-[420px] w-full object-cover"
+          />
+        </div>
+      ) : null}
+
       <div className="mt-8 space-y-5 text-base leading-8 text-ink">
         {paragraphs.map((para, idx) =>
           para.startsWith("## ") ? (
