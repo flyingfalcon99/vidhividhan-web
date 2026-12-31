@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vidhividhan 2.0 — Live Implementation &amp; Milestone Tracker</title>
+  <title>Vidhividhan 2.0 &mdash; Live Implementation &amp; Milestone Tracker</title>
   <style>
     :root {
       --bg: #faf8f5;
@@ -654,13 +654,13 @@
         <a href="#external-deps"><span>2. External Services</span><span class="pill-mini wip" data-nav-count="external-deps">...</span></a>
 
         <div class="toc-label">Implementation Phases</div>
-        <a href="#phase-0"><span>Phase 0 · Foundation (F01–F04)</span><span class="pill-mini wip" data-nav-count="phase-0">...</span></a>
-        <a href="#phase-1"><span>Phase 1 · Catalog (F05–F06)</span><span class="pill-mini" data-nav-count="phase-1">...</span></a>
-        <a href="#phase-2"><span>Phase 2 · Commerce (F07–F09)</span><span class="pill-mini" data-nav-count="phase-2">...</span></a>
-        <a href="#phase-3"><span>Phase 3 · Rituals &amp; GST (F10–F11)</span><span class="pill-mini" data-nav-count="phase-3">...</span></a>
-        <a href="#phase-4"><span>Phase 4 · Portals (F12–F13)</span><span class="pill-mini" data-nav-count="phase-4">...</span></a>
-        <a href="#phase-5"><span>Phase 5 · CMS &amp; ETL (F14–F16)</span><span class="pill-mini" data-nav-count="phase-5">...</span></a>
-        <a href="#phase-6"><span>Phase 6 · E2E &amp; Cutover (F17–F18)</span><span class="pill-mini" data-nav-count="phase-6">...</span></a>
+        <a href="#phase-0"><span>Phase 0 &middot; Foundation (F01&ndash;F04)</span><span class="pill-mini wip" data-nav-count="phase-0">...</span></a>
+        <a href="#phase-1"><span>Phase 1 &middot; Catalog (F05&ndash;F06)</span><span class="pill-mini" data-nav-count="phase-1">...</span></a>
+        <a href="#phase-2"><span>Phase 2 &middot; Commerce (F07&ndash;F09)</span><span class="pill-mini" data-nav-count="phase-2">...</span></a>
+        <a href="#phase-3"><span>Phase 3 &middot; Rituals &amp; GST (F10&ndash;F11)</span><span class="pill-mini" data-nav-count="phase-3">...</span></a>
+        <a href="#phase-4"><span>Phase 4 &middot; Portals (F12&ndash;F13)</span><span class="pill-mini" data-nav-count="phase-4">...</span></a>
+        <a href="#phase-5"><span>Phase 5 &middot; CMS &amp; ETL (F14&ndash;F16)</span><span class="pill-mini" data-nav-count="phase-5">...</span></a>
+        <a href="#phase-6"><span>Phase 6 &middot; E2E &amp; Cutover (F17&ndash;F18)</span><span class="pill-mini" data-nav-count="phase-6">...</span></a>
 
         <div class="toc-label">History</div>
         <a href="#milestone-log"><span>Activity &amp; Milestone Log</span></a>
@@ -676,8 +676,8 @@
     <!-- Main Workspace -->
     <main class="main">
       <header class="hero">
-        <div class="hero-eyebrow">Living Engineering Document · Option A + Day-1 Guardrails</div>
-        <h1>Vidhividhan 2.0 — Implementation &amp; Milestone Tracker</h1>
+        <div class="hero-eyebrow">Living Engineering Document &middot; Option A + Day-1 Guardrails</div>
+        <h1>Vidhividhan 2.0 &mdash; Implementation &amp; Milestone Tracker</h1>
         <p>
           Tracks workspace scaffolding, free-tier external service provisioning (Neon, Upstash, Resend, Google OAuth, Cloudflare R2, Vercel),
           and every feature milestone from <strong>F01</strong> through <strong>F18</strong>.
@@ -706,7 +706,7 @@
         <div class="kpi-card">
           <div class="kpi-label">Phase 0 Foundation</div>
           <div class="kpi-value" id="kpi-p0-val">--%</div>
-          <div class="kpi-sub" id="kpi-p0-sub">F01–F04 core scaffold</div>
+          <div class="kpi-sub" id="kpi-p0-sub">F01&ndash;F04 core scaffold</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Deferred (Bluehost)</div>
@@ -751,7 +751,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">Project Scaffold &amp; Build Verification</div>
-                <div class="card-subtitle">Node v22.23.5 · pnpm 10.33.0 · Next.js 15.5.31 · React 19</div>
+                <div class="card-subtitle">Node v22.23.5 &middot; pnpm 10.33.0 &middot; Next.js 15.5.31 &middot; React 19</div>
               </div>
               <span class="badge badge-done">Verified</span>
             </div>
@@ -828,14 +828,14 @@
                 <span class="box box-done">&#10003;</span>
                 <div class="item-body">
                   <span class="item-title">Connect GitHub repo to Vercel Staging &amp; sync environment variables</span>
-                  <span class="item-note">Live at <code>https://vidhividhan-web.vercel.app</code> — verified <code>/</code> (Edge Geo-IP <code>vv_currency=USD</code>), <code>/api/health</code> (Neon + Upstash), live Google OAuth sign-in &amp; <code>/admin</code> access.</span>
+                  <span class="item-note">Live at <code>https://vidhividhan-web.vercel.app</code> &mdash; verified <code>/</code> (Edge Geo-IP <code>vv_currency=USD</code>), <code>/api/health</code> (Neon + Upstash), live Google OAuth sign-in &amp; <code>/admin</code> access.</span>
                 </div>
               </li>
               <li class="check-item" data-status="done">
                 <span class="box box-done">&#10003;</span>
                 <div class="item-body">
                   <span class="item-title">Next Session: Publish live tracker to Vercel for easy sharing</span>
-                  <span class="item-note">Live at <code>https://vidhividhan-web.vercel.app/tracker.html</code> — shareable on WhatsApp for mobile &amp; desktop.</span>
+                  <span class="item-note">Live at <code>https://vidhividhan-web.vercel.app/tracker.html</code> &mdash; shareable on WhatsApp for mobile &amp; desktop.</span>
                 </div>
               </li>
             </ul>
@@ -861,7 +861,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">Neon PostgreSQL (Database)</div>
-                <div class="card-subtitle">Free Tier · Project <code>round-hall-69576705</code> · AWS US-East-1</div>
+                <div class="card-subtitle">Free Tier &middot; Project <code>round-hall-69576705</code> &middot; AWS US-East-1</div>
               </div>
               <span class="badge badge-done">Connected</span>
             </div>
@@ -902,7 +902,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">Upstash Redis (Serverless Cache &amp; Rate Limit)</div>
-                <div class="card-subtitle">Free Tier · DB <code>vidhividhan-dev</code> · AWS US-East-1</div>
+                <div class="card-subtitle">Free Tier &middot; DB <code>vidhividhan-dev</code> &middot; AWS US-East-1</div>
               </div>
               <span class="badge badge-done">Connected</span>
             </div>
@@ -936,7 +936,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">Resend (Transactional Email &amp; OTP)</div>
-                <div class="card-subtitle">Free Tier · 3,000 emails/mo · US-East-1</div>
+                <div class="card-subtitle">Free Tier &middot; 3,000 emails/mo &middot; US-East-1</div>
               </div>
               <span class="badge badge-done">Dev Verified</span>
             </div>
@@ -977,7 +977,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">Google Cloud OAuth 2.0 (Social Sign-In)</div>
-                <div class="card-subtitle">Free · Enables "Continue with Google" on <code>/login</code></div>
+                <div class="card-subtitle">Free &middot; Enables "Continue with Google" on <code>/login</code></div>
               </div>
               <span class="badge badge-done">Verified</span>
             </div>
@@ -1004,7 +1004,7 @@
             <div class="card-header">
               <div>
                 <div class="card-title">Cloudflare R2 Object Storage (Media &amp; PDFs)</div>
-                <div class="card-subtitle">Free Tier · Bucket <code>vidhividhan-media</code> · $0 egress</div>
+                <div class="card-subtitle">Free Tier &middot; Bucket <code>vidhividhan-media</code> &middot; $0 egress</div>
               </div>
               <span class="badge badge-done">Verified</span>
             </div>
@@ -1076,7 +1076,7 @@
         <div class="section-head">
           <div>
             <div class="section-eyebrow">Section 03</div>
-            <h2>Phase-by-Phase &amp; Feature Implementation (F01–F18)</h2>
+            <h2>Phase-by-Phase &amp; Feature Implementation (F01&ndash;F18)</h2>
           </div>
           <span class="section-count">Architecture Option A + 4 Day-1 Guardrails</span>
         </div>
@@ -1085,7 +1085,7 @@
         <div class="phase-block" id="phase-0" data-track-section="phase-0">
           <div class="phase-top">
             <div class="phase-title-group">
-              <h3>Phase 0 — Foundation, Design System, Auth &amp; Core Adapters (F01–F04)</h3>
+              <h3>Phase 0 &mdash; Foundation, Design System, Auth &amp; Core Adapters (F01&ndash;F04)</h3>
               <p>Core Next.js scaffold, isolated <code>commerce</code> DB schema, Better Auth RBAC, R2 &amp; Resend adapters.</p>
             </div>
             <span class="section-count" data-section-count="phase-0">...</span>
@@ -1211,7 +1211,7 @@
         <div class="phase-block" id="phase-1" data-track-section="phase-1">
           <div class="phase-top">
             <div class="phase-title-group">
-              <h3>Phase 1 — Unified Catalog &amp; Storefront Discovery (F05–F06)</h3>
+              <h3>Phase 1 &mdash; Unified Catalog &amp; Storefront Discovery (F05&ndash;F06)</h3>
               <p>Single normalized catalog powering Online Pujas, Astrology/Vastu Consultations, and Pooja Samagri Shop.</p>
             </div>
             <span class="section-count" data-section-count="phase-1">...</span>
@@ -1257,7 +1257,7 @@
                   <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">Detail pages (PDP) with tier/variant selector, benefits, FAQs, reviews &amp; Postgres full-text search</span>
-                    <span class="item-note">Live PDPs (<code>/pujas/[slug]</code>, <code>/consultations/[slug]</code>, <code>/shop/[slug]</code>), unified <code>/search</code>, and Homepage Featured Offerings — all verified <code>200 OK</code> against live Neon data.</span>
+                    <span class="item-note">Live PDPs (<code>/pujas/[slug]</code>, <code>/consultations/[slug]</code>, <code>/shop/[slug]</code>), unified <code>/search</code>, and Homepage Featured Offerings &mdash; all verified <code>200 OK</code> against live Neon data.</span>
                   </div>
                 </li>
               </ul>
@@ -1269,7 +1269,7 @@
         <div class="phase-block" id="phase-2" data-track-section="phase-2">
           <div class="phase-top">
             <div class="phase-title-group">
-              <h3>Phase 2 — Multi-Currency, Cart, Coupons &amp; Checkout (F07–F09)</h3>
+              <h3>Phase 2 &mdash; Multi-Currency, Cart, Coupons &amp; Checkout (F07&ndash;F09)</h3>
               <p>Eliminates legacy WOOCS AJAX bloat; adds persistent hybrid cart and Razorpay INR/USD checkout.</p>
             </div>
             <span class="section-count" data-section-count="phase-2">...</span>
@@ -1336,7 +1336,7 @@
         <div class="phase-block" id="phase-3" data-track-section="phase-3">
           <div class="phase-top">
             <div class="phase-title-group">
-              <h3>Phase 3 — Ritual Booking Engine &amp; Automated Invoicing (F10–F11)</h3>
+              <h3>Phase 3 &mdash; Ritual Booking Engine &amp; Automated Invoicing (F10&ndash;F11)</h3>
               <p>Structured Sankalp/Astrology/Vastu intake workflows and GST-compliant PDF invoicing.</p>
             </div>
             <span class="section-count" data-section-count="phase-3">...</span>
@@ -1380,7 +1380,7 @@
         <div class="phase-block" id="phase-4" data-track-section="phase-4">
           <div class="phase-top">
             <div class="phase-title-group">
-              <h3>Phase 4 — Devotee Account Portal &amp; Operations Admin (F12–F13)</h3>
+              <h3>Phase 4 &mdash; Devotee Account Portal &amp; Operations Admin (F12&ndash;F13)</h3>
               <p>Self-service customer account and role-gated operations center under <code>/admin</code>.</p>
             </div>
             <span class="section-count" data-section-count="phase-4">...</span>
@@ -1424,7 +1424,7 @@
         <div class="phase-block" id="phase-5" data-track-section="phase-5">
           <div class="phase-top">
             <div class="phase-title-group">
-              <h3>Phase 5 — CMS, Legacy WordPress Migration ETL &amp; SEO (F14–F16)</h3>
+              <h3>Phase 5 &mdash; CMS, Legacy WordPress Migration ETL &amp; SEO (F14&ndash;F16)</h3>
               <p>Festival campaign pages, automated WordPress backup migration, and full 301 SEO preservation.</p>
             </div>
             <span class="section-count" data-section-count="phase-5">...</span>
@@ -1484,7 +1484,7 @@
         <div class="phase-block" id="phase-6" data-track-section="phase-6">
           <div class="phase-top">
             <div class="phase-title-group">
-              <h3>Phase 6 — E2E Verification (Vercel Staging) &amp; Production Cutover (F17–F18)</h3>
+              <h3>Phase 6 &mdash; E2E Verification (Vercel Staging) &amp; Production Cutover (F17&ndash;F18)</h3>
               <p>Playwright E2E, Lighthouse &amp; security audits on Vercel Staging; Bluehost VPS cutover deferred until ready.</p>
             </div>
             <span class="section-count" data-section-count="phase-6">...</span>
@@ -1509,14 +1509,14 @@
             <div class="feature-box">
               <div class="feature-head">
                 <div><span class="feature-id">F18</span><span class="feature-name">Bluehost VPS Provisioning, DNS Cutover &amp; Go-Live</span></div>
-                <span class="dep-list">Deps: F17 · <span class="badge badge-deferred" style="margin-left:4px;">Deferred</span></span>
+                <span class="dep-list">Deps: F17 &middot; <span class="badge badge-deferred" style="margin-left:4px;">Deferred</span></span>
               </div>
               <ul class="checklist">
                 <li class="check-item" data-status="deferred">
                   <span class="box box-deferred">&#9208;</span>
                   <div class="item-body">
                     <span class="item-title">Ubuntu VPS hardening, Docker Compose rollout, Cloudflare WAF, R2 backup restore drill &amp; DNS cutover</span>
-                    <span class="item-note">Intentionally skipped for now — revisit only after local + Vercel Staging E2E testing passes.</span>
+                    <span class="item-note">Intentionally skipped for now &mdash; revisit only after local + Vercel Staging E2E testing passes.</span>
                   </div>
                 </li>
               </ul>
@@ -1554,7 +1554,7 @@
             <tr>
               <td>2026-12-28</td>
               <td><strong>Phase 0 Scaffold</strong></td>
-              <td>Scaffolded <code>vidhividhan-web</code> (F01–F04): Next.js 15, Tailwind v4 Sacred Modern design system, Drizzle <code>commerce</code> schema, Better Auth + RBAC, R2 &amp; Resend adapters, Vitest tests, Docker &amp; CI configs.</td>
+              <td>Scaffolded <code>vidhividhan-web</code> (F01&ndash;F04): Next.js 15, Tailwind v4 Sacred Modern design system, Drizzle <code>commerce</code> schema, Better Auth + RBAC, R2 &amp; Resend adapters, Vitest tests, Docker &amp; CI configs.</td>
             </tr>
             <tr>
               <td>2026-12-28</td>
@@ -1599,17 +1599,17 @@
             <tr>
               <td>2026-12-29</td>
               <td><strong>GitHub &amp; Vercel</strong></td>
-              <td>Pushed <code>main</code> &amp; <code>staging</code> to <code>flyingfalcon99/vidhividhan-web</code> (<code>f9b0943</code>) and deployed live staging at <code>https://vidhividhan-web.vercel.app</code>. Verified Edge Geo-IP (<code>vv_currency=USD</code>), Neon DB (53–79 ms), Upstash Redis (36–40 ms), HTTPS <code>__Secure-</code> cookies, and end-to-end Google OAuth sign-in &amp; <code>/admin</code> Ops access. <strong>Phase 0 (F01–F04) 100% complete!</strong></td>
+              <td>Pushed <code>main</code> &amp; <code>staging</code> to <code>flyingfalcon99/vidhividhan-web</code> (<code>f9b0943</code>) and deployed live staging at <code>https://vidhividhan-web.vercel.app</code>. Verified Edge Geo-IP (<code>vv_currency=USD</code>), Neon DB (53&ndash;79 ms), Upstash Redis (36&ndash;40 ms), HTTPS <code>__Secure-</code> cookies, and end-to-end Google OAuth sign-in &amp; <code>/admin</code> Ops access. <strong>Phase 0 (F01&ndash;F04) 100% complete!</strong></td>
             </tr>
             <tr>
               <td>2026-12-30</td>
-              <td><strong>Phase 1 (F05–F06)</strong></td>
-              <td>Built &amp; seeded Unified Catalog (<code>catalog_category</code>, <code>catalog_item</code>, <code>catalog_variant</code>, <code>catalog_review</code> + Postgres FTS GIN index on Neon: 8 categories, 12 offerings, 27 tiers, 24 reviews), REST APIs (<code>/api/catalog</code>, <code>/api/catalog/[slug]</code>), Storefront pages (<code>/pujas</code>, <code>/consultations</code>, <code>/shop</code>, <code>/search</code>, PDPs, Homepage Featured Offerings), and published live tracker at <code>/tracker.html</code>. Verified <code>23/23</code> Vitest tests, <code>0</code> lint/type errors, production build, and live route probes. <strong>Phase 1 (F05–F06) 100% complete!</strong></td>
+              <td><strong>Phase 1 (F05&ndash;F06)</strong></td>
+              <td>Built &amp; seeded Unified Catalog (<code>catalog_category</code>, <code>catalog_item</code>, <code>catalog_variant</code>, <code>catalog_review</code> + Postgres FTS GIN index on Neon: 8 categories, 12 offerings, 27 tiers, 24 reviews), REST APIs (<code>/api/catalog</code>, <code>/api/catalog/[slug]</code>), Storefront pages (<code>/pujas</code>, <code>/consultations</code>, <code>/shop</code>, <code>/search</code>, PDPs, Homepage Featured Offerings), and published live tracker at <code>/tracker.html</code>. Verified <code>23/23</code> Vitest tests, <code>0</code> lint/type errors, production build, and live route probes. <strong>Phase 1 (F05&ndash;F06) 100% complete!</strong></td>
             </tr>
             <tr>
               <td>2026-12-30</td>
-              <td><strong>Phase 2 (F07–F09)</strong></td>
-              <td>Built Multi-Currency live FX engine (Frankfurter &rarr; ExchangeRate-API, 6h Vercel Cron, Upstash Redis + Neon, interactive Navbar <code>CurrencySwitcher</code>), Hybrid Guest+Auth Cart (auto-merge on login), slide-over <code>CartDrawer</code>, Wishlist, seeded Coupons (<code>SHUBH10</code>, <code>WELCOME250</code>, <code>FESTIVAL15</code>), GST &amp; Shipping Tax Engine, Razorpay + Dev Checkout adapter, idempotent webhooks, <code>/cart</code>, <code>/checkout</code>, <code>/booking/[orderId]</code>, published cross-linked <code>/charter.html</code>, and authored <code>docs/P3-P5-PARALLEL-EXECUTION-PLAN.md</code>. Verified <code>41/41</code> Vitest tests &amp; live E2E checkout flow. <strong>Phase 2 (F07–F09) 100% complete!</strong></td>
+              <td><strong>Phase 2 (F07&ndash;F09)</strong></td>
+              <td>Built Multi-Currency live FX engine (Frankfurter &rarr; ExchangeRate-API, 6h Vercel Cron, Upstash Redis + Neon, interactive Navbar <code>CurrencySwitcher</code>), Hybrid Guest+Auth Cart (auto-merge on login), slide-over <code>CartDrawer</code>, Wishlist, seeded Coupons (<code>SHUBH10</code>, <code>WELCOME250</code>, <code>FESTIVAL15</code>), GST &amp; Shipping Tax Engine, Razorpay + Dev Checkout adapter, idempotent webhooks, <code>/cart</code>, <code>/checkout</code>, <code>/booking/[orderId]</code>, published cross-linked <code>/charter.html</code>, and authored <code>docs/P3-P5-PARALLEL-EXECUTION-PLAN.md</code>. Verified <code>41/41</code> Vitest tests &amp; live E2E checkout flow. <strong>Phase 2 (F07&ndash;F09) 100% complete!</strong></td>
             </tr>
             <tr>
               <td>2026-12-30</td>
@@ -1618,18 +1618,18 @@
             </tr>
             <tr>
               <td>2026-12-30</td>
-              <td><strong>Phase 3 (F10–F11)</strong></td>
-              <td>Built &amp; pushed 7 new <code>commerce</code> tables (<code>muhurat_slot</code>, <code>sankalp_profile</code>, <code>ritual_booking</code>, <code>digital_entitlement</code>, <code>billing_profile</code>, <code>invoice_counter</code>, <code>invoice</code>), seeded 180 rolling Muhurat slots, Mahalakshmi Diwali Special Puja (SKU <code>DIWALI-DHANVARSH-2026</code>), and 2 approved + 1 draft-gated commercial Astrology Reports. Shipped protected Mahalakshmi Sankalp rules, atomic Muhurat reservation, private R2 Vastu floorplan uploads, Prokerala D1/D9/D10 PDF reports + strict entitlement gate, B2B/B2C GST &amp; USD Export <code>@react-pdf/renderer</code> invoicing, interactive <code>/astrology</code> preview studio, and post-payment orchestration. Verified <code>81/81</code> Vitest tests &amp; production build. <strong>Phase 3 (F10–F11) 100% complete!</strong></td>
+              <td><strong>Phase 3 (F10&ndash;F11)</strong></td>
+              <td>Built &amp; pushed 7 new <code>commerce</code> tables (<code>muhurat_slot</code>, <code>sankalp_profile</code>, <code>ritual_booking</code>, <code>digital_entitlement</code>, <code>billing_profile</code>, <code>invoice_counter</code>, <code>invoice</code>), seeded 180 rolling Muhurat slots, Mahalakshmi Diwali Special Puja (SKU <code>DIWALI-DHANVARSH-2026</code>), and 2 approved + 1 draft-gated commercial Astrology Reports. Shipped protected Mahalakshmi Sankalp rules, atomic Muhurat reservation, private R2 Vastu floorplan uploads, Prokerala D1/D9/D10 PDF reports + strict entitlement gate, B2B/B2C GST &amp; USD Export <code>@react-pdf/renderer</code> invoicing, interactive <code>/astrology</code> preview studio, and post-payment orchestration. Verified <code>81/81</code> Vitest tests &amp; production build. <strong>Phase 3 (F10&ndash;F11) 100% complete!</strong></td>
             </tr>
             <tr>
               <td>2026-12-30</td>
-              <td><strong>Phase 4 (F12–F13)</strong></td>
-              <td>Built &amp; pushed 11 new <code>commerce</code> tables (<code>user_address</code>, <code>spiritual_profile</code>, <code>astrological_profile</code>, <code>family_member</code>, <code>life_event_reminder</code>, <code>user_consent</code>, <code>notification_preference</code>, <code>support_ticket</code>, <code>order_fulfillment</code>, <code>ritual_deliverable</code>, <code>admin_audit_log</code>) plus MSG91 SMS adapter stub. Shipped full 15-route <strong>My Vidhividhan</strong> customer portal (3-group desktop sidebar + 5-tab mobile bar, Overview KPIs, consent-gated Spiritual/Astrological/Family profiles, Life Events, Address/B2B GST Book, Privacy &amp; Consent export/deletion gate, Support/Yatra tickets) and role-scoped <strong>Admin &amp; Pandit Operations</strong> center (Catalog CRUD + Report Approval Guard, Coupons, Samagri/Prasadam Dispatch, GSTR-1 Monthly CSV Export, Ritual Calendar + R2 Deliverables, Support Queue). <strong>Phase 4 (F12–F13) 100% complete!</strong></td>
+              <td><strong>Phase 4 (F12&ndash;F13)</strong></td>
+              <td>Built &amp; pushed 11 new <code>commerce</code> tables (<code>user_address</code>, <code>spiritual_profile</code>, <code>astrological_profile</code>, <code>family_member</code>, <code>life_event_reminder</code>, <code>user_consent</code>, <code>notification_preference</code>, <code>support_ticket</code>, <code>order_fulfillment</code>, <code>ritual_deliverable</code>, <code>admin_audit_log</code>) plus MSG91 SMS adapter stub. Shipped full 15-route <strong>My Vidhividhan</strong> customer portal (3-group desktop sidebar + 5-tab mobile bar, Overview KPIs, consent-gated Spiritual/Astrological/Family profiles, Life Events, Address/B2B GST Book, Privacy &amp; Consent export/deletion gate, Support/Yatra tickets) and role-scoped <strong>Admin &amp; Pandit Operations</strong> center (Catalog CRUD + Report Approval Guard, Coupons, Samagri/Prasadam Dispatch, GSTR-1 Monthly CSV Export, Ritual Calendar + R2 Deliverables, Support Queue). <strong>Phase 4 (F12&ndash;F13) 100% complete!</strong></td>
             </tr>
             <tr>
               <td>2026-12-30</td>
-              <td><strong>Phase 5 (F14–F16)</strong></td>
-              <td>Built &amp; pushed 4 new <code>commerce</code> tables (<code>blog_post</code> + FTS GIN index, <code>festival_campaign</code>, <code>url_redirect</code>, <code>legacy_id_map</code>). Shipped <strong>Gyan Ganga</strong> (<code>/blog</code>), zero-deploy <strong>Festival Campaigns</strong> (<code>/festivals</code> with live countdown &amp; ISR), <code>/tirth-yatra</code> &amp; <code>/temples</code> Coming Soon pages, full 6-link top-nav taxonomy, faithful port of legacy WhatsApp support widget (#42), Schema.org JSON-LD (<code>Organization</code>, <code>Product</code>/<code>Service</code>, <code>FAQPage</code>, <code>Article</code>, <code>BreadcrumbList</code>), dynamic <code>/sitemap.xml</code> &amp; <code>/robots.txt</code>, Redis-cached Edge 301 redirects + <code>/admin/cms</code> &amp; <code>/admin/redirects</code>, and ran the real Duplicator ETL against <code>local-setup-nov22-2026</code> (103 legacy 301 rules + legacy blogs imported, 286/290 original attachments audited, <strong>6/6 active WP snippets at 100% parity</strong>). <strong>Phases 0–5 (F01–F16) 100% complete!</strong></td>
+              <td><strong>Phase 5 (F14&ndash;F16)</strong></td>
+              <td>Built &amp; pushed 4 new <code>commerce</code> tables (<code>blog_post</code> + FTS GIN index, <code>festival_campaign</code>, <code>url_redirect</code>, <code>legacy_id_map</code>). Shipped <strong>Gyan Ganga</strong> (<code>/blog</code>), zero-deploy <strong>Festival Campaigns</strong> (<code>/festivals</code> with live countdown &amp; ISR), <code>/tirth-yatra</code> &amp; <code>/temples</code> Coming Soon pages, full 6-link top-nav taxonomy, faithful port of legacy WhatsApp support widget (#42), Schema.org JSON-LD (<code>Organization</code>, <code>Product</code>/<code>Service</code>, <code>FAQPage</code>, <code>Article</code>, <code>BreadcrumbList</code>), dynamic <code>/sitemap.xml</code> &amp; <code>/robots.txt</code>, Redis-cached Edge 301 redirects + <code>/admin/cms</code> &amp; <code>/admin/redirects</code>, and ran the real Duplicator ETL against <code>local-setup-nov22-2026</code> (103 legacy 301 rules + legacy blogs imported, 286/290 original attachments audited, <strong>6/6 active WP snippets at 100% parity</strong>). <strong>Phases 0&ndash;5 (F01&ndash;F16) 100% complete!</strong></td>
             </tr>
           </tbody>
         </table>
@@ -1663,7 +1663,7 @@
 
           const countEl = document.querySelector(`[data-section-count="${key}"]`);
           if (countEl) {
-            countEl.textContent = `${sDone}/${sActive} active done` + (sDef ? ` · ${sDef} deferred` : "");
+            countEl.textContent = `${sDone}/${sActive} active done` + (sDef ? ` &middot; ${sDef} deferred` : "");
           }
 
           const navEl = document.querySelector(`[data-nav-count="${key}"]`);

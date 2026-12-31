@@ -13,9 +13,10 @@ const r2PublicHost = parseHostname(process.env.R2_PUBLIC_URL);
 
 const nextConfig: NextConfig = {
   // Produces a lean self-contained Node bundle for Bluehost VPS Docker builds (Linux)
-  // while avoiding Windows symlink EPERM errors during local `pnpm build`.
+  // while keeping Vercel native serverless builds and local Windows builds clean.
   output:
-    process.env.NEXT_OUTPUT_STANDALONE === "true" || process.platform !== "win32"
+    process.env.NEXT_OUTPUT_STANDALONE === "true" ||
+    (process.platform !== "win32" && !process.env.VERCEL)
       ? "standalone"
       : undefined,
 
@@ -56,6 +57,10 @@ const nextConfig: NextConfig = {
             value: "camera=(), microphone=(), geolocation=()",
           },
         ],
+      },
+      {
+        source: "/:path*.html",
+        headers: [{ key: "Content-Type", value: "text/html; charset=utf-8" }],
       },
     ];
   },
