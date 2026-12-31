@@ -686,7 +686,7 @@
           <span><strong>App Root:</strong> <code>c:\projects\vidhividhan\vidhividhan-web</code></span>
           <span><strong>Current Target:</strong> Local Dev &rarr; Vercel Staging E2E</span>
           <span><strong>Bluehost DNS / VPS:</strong> Deferred until post-Vercel E2E</span>
-          <span><strong>Last Updated:</strong> December 30, 2026</span>
+          <span><strong>Last Updated:</strong> December 30, 2026 (2026 Year-End Snapshot)</span>
         </div>
       </header>
 
@@ -1636,6 +1636,11 @@
               <td><strong>Phase 6 (F17) &amp; Real Media</strong></td>
               <td>Extracted 29 authentic original photographs from <code>local-setup-nov22-2026</code>, optimized via <code>sharp</code> to WebP, uploaded to Cloudflare R2, and updated all 16 catalog offerings, 11 Gyan Ganga blogs &amp; Diwali campaign in Neon. Installed Playwright Chromium and ran live E2E, OWASP header, RBAC, JSON-LD &amp; legacy 301 redirect audit against <code>https://vidhividhan-web.vercel.app</code> (fixed Vercel Hobby daily cron config, pure HTML entities on tracker/charter, and guest booking-code intake access). Verified <strong>118/118</strong> Vitest + <strong>9/9</strong> live Playwright E2E tests. <strong>F17 100% complete</strong> (<code>F18</code> Bluehost VPS cutover remains deferred).</td>
             </tr>
+            <tr>
+              <td>2026-12-30</td>
+              <td><strong>Editorial UI Unification &amp; Theme Toggle</strong></td>
+              <td>Set up 21st.dev CLI and published Homepage design exploration canvas. Unified every storefront page (<code>/</code>, <code>/pujas</code>, <code>/consultations</code>, <code>/shop</code>, <code>/astrology</code>, <code>/blog</code>, <code>/festivals</code>, <code>/tirth-yatra</code>, <code>/temples</code>, <code>/search</code>) with the <strong>My Vidhividhan</strong> warm parchment editorial hero banner (<code>PageHeroBanner</code> + tailored Cloudflare R2 devotional imagery) and sticky 3-col left sidebar layout (<code>CatalogSidebar</code>) in commit <code>ac490bc</code>. Added an isolated, one-command-reversible Warm Temple Dark Mode toggle in the top navbar (<code>19565c5</code>) for stakeholder feedback (Light Parchment remains default; run <code>git revert 19565c5</code> if light-only is preferred). Verified <code>typecheck</code>, <code>lint</code>, <strong>118/118</strong> Vitest tests, and <strong>106-route</strong> build; deployed to Vercel Staging.</td>
+            </tr>
           </tbody>
         </table>
       </section>
@@ -1668,7 +1673,7 @@
 
           const countEl = document.querySelector(`[data-section-count="${key}"]`);
           if (countEl) {
-            countEl.textContent = `${sDone}/${sActive} active done` + (sDef ? ` &middot; ${sDef} deferred` : "");
+            countEl.textContent = `${sDone}/${sActive} active done` + (sDef ? ` \u00b7 ${sDef} deferred` : "");
           }
 
           const navEl = document.querySelector(`[data-nav-count="${key}"]`);
