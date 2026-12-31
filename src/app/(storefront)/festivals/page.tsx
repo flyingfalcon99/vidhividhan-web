@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Calendar, Sparkles, Tag } from "lucide-react";
+import { PageHeroBanner } from "@/components/shared/page-hero-banner";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { PAGE_HERO_IMAGES } from "@/lib/brand-assets";
 import { listActiveCampaigns } from "@/modules/cms/cms.service";
 import { buildPageMetadata } from "@/modules/seo/metadata";
 
@@ -20,25 +22,24 @@ export default async function FestivalsIndexPage() {
   const campaigns = await listActiveCampaigns({ includeUpcoming: true });
 
   return (
-    <div className="mx-auto max-w-6xl space-y-10 px-4 py-12 sm:px-6">
-      <header className="rounded-3xl border border-sand-border bg-gradient-to-br from-[#3d140c] via-[#541d11] to-[#7c2f14] px-6 py-10 text-white sm:px-10">
-        <Badge variant="saffron" className="mb-3 border-gold/40 bg-gold/15 text-amber-200">
-          <Sparkles className="h-3.5 w-3.5" />
-          Seasonal Temple &amp; Online Anushthans
-        </Badge>
-        <h1 className="font-serif text-3xl font-bold text-white sm:text-5xl">
-          Sacred Festival Campaigns
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm text-amber-50/85">
-          Join auspicious collective and individual Sankalp pujas aligned to India&apos;s major
-          Vedic festivals with verified pandits.
-        </p>
-      </header>
+    <div className="mx-auto w-full max-w-7xl space-y-8 px-4 pb-16 pt-6 sm:px-6 lg:pt-8">
+      <PageHeroBanner
+        imageUrl={PAGE_HERO_IMAGES.festivals}
+        imageAlt="Festival lamps and sacred Mahalakshmi Anushthan celebration"
+        eyebrow="Seasonal Temple & Online Anushthans"
+        eyebrowIcon={<Sparkles className="h-3.5 w-3.5" />}
+        secondaryBadge={`${campaigns.length} Active ${campaigns.length === 1 ? "Campaign" : "Campaigns"}`}
+        title="Sacred Festival Campaigns"
+        description="Join auspicious collective and individual Sankalp pujas aligned to India's major Vedic festivals with verified pandits."
+      />
 
       {campaigns.length > 0 ? (
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {campaigns.map((camp) => (
-            <Card key={camp.id} className="flex flex-col justify-between overflow-hidden p-0">
+            <Card
+              key={camp.id}
+              className="flex flex-col justify-between overflow-hidden rounded-2xl p-0 transition-shadow hover:shadow-md"
+            >
               {camp.heroImageUrl ? (
                 <Link
                   href={`/festivals/${camp.slug}`}
@@ -86,7 +87,7 @@ export default async function FestivalsIndexPage() {
           ))}
         </div>
       ) : (
-        <Card className="p-10 text-center">
+        <Card className="rounded-2xl p-10 text-center">
           <h2 className="font-serif text-xl font-bold text-ink">
             Upcoming Festival Campaigns Launching Soon
           </h2>

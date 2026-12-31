@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogBrowseView } from "@/components/catalog/catalog-browse-view";
+import { PAGE_HERO_IMAGES } from "@/lib/brand-assets";
 import { listCatalogItems, listCategories } from "@/modules/catalog/catalog.service";
 import type { CatalogSortOption, LifeGoal } from "@/modules/catalog/catalog.types";
 import { getActiveFxRate, getRequestCurrency } from "@/modules/currency/fx.service";
@@ -44,6 +45,7 @@ export default async function ConsultationsPage({ searchParams }: PageProps) {
       eyebrow="1-on-1 Vedic Guidance"
       heading="Jyotish Astrology, Vastu Shastra & Purohit Services"
       subheading="Consult experienced Vedic astrologers, Vastu specialists, and senior purohits via live video, phone, or in-person ceremonies tailored to your family's needs."
+      heroImageUrl={PAGE_HERO_IMAGES.consultations}
       basePath="/consultations"
       items={items}
       total={total}

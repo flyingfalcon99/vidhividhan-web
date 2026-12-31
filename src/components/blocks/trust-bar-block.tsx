@@ -3,11 +3,11 @@ import type { TrustBarBlockData } from "@/modules/cms/cms.types";
 
 export function TrustBarBlock({ data }: { data: TrustBarBlockData }) {
   return (
-    <section className="border-b border-sand-border bg-surface">
-      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+    <section className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6">
+      <div className="grid grid-cols-1 gap-4 rounded-2xl border border-sand-border bg-surface p-5 shadow-xs sm:grid-cols-2 lg:grid-cols-4 lg:gap-6 lg:p-6">
         {data.items.map((item) => (
           <div key={item.title} className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-teal-soft text-teal-trust">
+            <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal-soft text-teal-trust">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>

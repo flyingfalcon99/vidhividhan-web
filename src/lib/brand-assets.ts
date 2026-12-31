@@ -27,3 +27,38 @@ export const BRAND_ASSETS = {
     return getBrandAssetUrl("brand/prasadam-gift-accent.jpg");
   },
 } as const;
+
+export const PAGE_HERO_IMAGES = {
+  get home() {
+    return BRAND_ASSETS.myVidhividhanBanner;
+  },
+  get pujas() {
+    return getBrandAssetUrl("media/catalog/satyanarayan-katha-puja.webp");
+  },
+  get astrology() {
+    return getBrandAssetUrl("media/catalog/comprehensive-janam-kundli-d1-d9-d10-report.webp");
+  },
+  get consultations() {
+    return getBrandAssetUrl("media/catalog/navagraha-shanti-homam.webp");
+  },
+  get shop() {
+    return getBrandAssetUrl("media/catalog/complete-vedic-havan-samagri-kit.webp");
+  },
+  get tirthYatra() {
+    return BRAND_ASSETS.loginBackdrop;
+  },
+  get temples() {
+    return BRAND_ASSETS.myVidhividhanBanner;
+  },
+  get blog() {
+    return BRAND_ASSETS.diyaMarigoldAccent;
+  },
+  get festivals() {
+    return getBrandAssetUrl(
+      "media/catalog/diwali-special-shree-mahalakshmi-dhanvarsha-anushthan.webp"
+    );
+  },
+  get search() {
+    return BRAND_ASSETS.prasadamGiftAccent;
+  },
+} as const;

@@ -23,7 +23,7 @@ export async function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand-border bg-surface/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center">
           <BrandLogo layout="horizontal" tone="dark" />
         </Link>
@@ -73,7 +73,7 @@ export async function Navbar() {
         aria-label="Mobile navigation"
         className="border-t border-sand-border/80 bg-canvas/90 md:hidden"
       >
-        <div className="mx-auto flex max-w-6xl items-center gap-1.5 overflow-x-auto px-4 py-2 text-xs font-semibold text-ink-muted">
+        <div className="mx-auto flex max-w-7xl items-center gap-1.5 overflow-x-auto px-4 py-2 text-xs font-semibold text-ink-muted">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}

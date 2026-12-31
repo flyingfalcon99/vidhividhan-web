@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogBrowseView } from "@/components/catalog/catalog-browse-view";
+import { PAGE_HERO_IMAGES } from "@/lib/brand-assets";
 import {
   listAvailableDeities,
   listCatalogItems,
@@ -58,6 +59,7 @@ export default async function PujasPage({ searchParams }: PageProps) {
       eyebrow="Authentic Vedic Ceremonies"
       heading="Online Poojas, Dosh Nivaran & Vedic Homams"
       subheading="Performed by learned acharyas with your personalized Sankalp (name, Gotra, and intention), complete samagri, and live or recorded ritual highlights."
+      heroImageUrl={PAGE_HERO_IMAGES.pujas}
       basePath="/pujas"
       items={items}
       total={total}

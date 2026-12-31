@@ -1,51 +1,50 @@
 import Link from "next/link";
-import { CheckCircle2, Sparkles } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { PageHeroBanner } from "@/components/shared/page-hero-banner";
 import { buttonVariants } from "@/components/ui/button";
+import { PAGE_HERO_IMAGES } from "@/lib/brand-assets";
 import type { HeroBlockData } from "@/modules/cms/cms.types";
 
 export function HeroBlock({ data }: { data: HeroBlockData }) {
   return (
-    <section className="relative overflow-hidden border-b border-sand-border bg-gradient-to-br from-[#3d140c] via-[#541d11] to-[#7c2f14] text-white">
-      <div className="pointer-events-none absolute -top-24 -right-24 h-96 w-96 rounded-full bg-gold/25 blur-3xl" />
-      <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-24">
-        <Badge variant="saffron" className="mb-6 border-gold/40 bg-gold/15 text-amber-200">
-          <Sparkles className="h-3.5 w-3.5" />
-          {data.eyebrow}
-        </Badge>
-
-        <h1 className="max-w-3xl font-serif text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl">
-          {data.heading}
-        </h1>
-
-        <p className="mt-5 max-w-2xl text-base leading-relaxed text-amber-50/85 sm:text-lg">
-          {data.subheading}
-        </p>
-
-        <div className="mt-8 flex flex-wrap gap-3.5">
-          <Link
-            href={data.primaryCta.href}
-            className={buttonVariants({ variant: "primary", size: "lg" })}
-          >
-            {data.primaryCta.label}
-          </Link>
-          <Link
-            href={data.secondaryCta.href}
-            className="inline-flex h-12 items-center justify-center rounded-lg border border-white/25 bg-white/10 px-6 text-base font-semibold text-white transition-colors hover:bg-white/20"
-          >
-            {data.secondaryCta.label}
-          </Link>
-        </div>
-
-        <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3 border-t border-white/15 pt-6 text-sm text-amber-100/90">
-          {data.highlights.map((item) => (
-            <li key={item} className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-amber-400 shrink-0" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+    <div className="mx-auto w-full max-w-7xl px-4 pt-6 sm:px-6 lg:pt-8">
+      <PageHeroBanner
+        imageUrl={PAGE_HERO_IMAGES.home}
+        imageAlt="Sunlit Vedic temple courtyard and sacred offerings"
+        size="hero"
+        eyebrow={data.eyebrow}
+        eyebrowIcon={<Sparkles className="h-3.5 w-3.5" />}
+        secondaryBadge="INR & Global USD"
+        title={data.heading}
+        description={data.subheading}
+        actions={
+          <>
+            <Link
+              href={data.primaryCta.href}
+              className={buttonVariants({ variant: "primary", size: "lg" })}
+            >
+              {data.primaryCta.label}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href={data.secondaryCta.href}
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            >
+              {data.secondaryCta.label}
+            </Link>
+          </>
+        }
+        footer={
+          <ul className="flex flex-wrap gap-x-8 gap-y-2.5 text-xs font-medium text-ink sm:text-sm">
+            {data.highlights.map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-teal-trust" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        }
+      />
+    </div>
   );
 }

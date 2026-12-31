@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { CatalogBrowseView } from "@/components/catalog/catalog-browse-view";
+import { PAGE_HERO_IMAGES } from "@/lib/brand-assets";
 import { listCatalogItems, listCategories } from "@/modules/catalog/catalog.service";
 import type { CatalogSortOption, LifeGoal } from "@/modules/catalog/catalog.types";
 import { getActiveFxRate, getRequestCurrency } from "@/modules/currency/fx.service";
@@ -44,6 +45,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
       eyebrow="Pure Ritual Essentials"
       heading="Sacred Pooja Samagri, Energized Yantras & Brassware"
       subheading="Carefully sourced havan samagri, lab-certified Nepali Rudraksha, Prana-Pratishtha yantras, and traditional pooja thalis packed with care for India and international shipping."
+      heroImageUrl={PAGE_HERO_IMAGES.shop}
       basePath="/shop"
       items={items}
       total={total}
