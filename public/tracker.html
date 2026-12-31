@@ -1392,11 +1392,11 @@
                 <span class="dep-list">Deps: F03, F10, F11</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">3-group sidebar &amp; 5-tab mobile bar: Orders, Poojas, Astrology Reports, Gotra/Family/Life Events, Prasadam/GST Addresses &amp; Privacy/Consent</span>
-                    <span class="item-note">Includes 1-click repeat bookings, Upcoming Spiritual Occasions, Help &amp; Support tickets, and Board-required Privacy &amp; Consent compliance controls.</span>
+                    <span class="item-note">Live: 15-route <em>My Vidhividhan</em> portal with KPI overview, Spiritual/Astrological/Family profiles (1-click Sankalp hydration), Life Event reminders, dual Address/GST Billing Book, Board Privacy &amp; Consent gate (JSON export + deletion request), Notifications, MSG91 Coming Soon stub, and Support/Yatra tickets.</span>
                   </div>
                 </li>
               </ul>
@@ -1408,11 +1408,11 @@
                 <span class="dep-list">Deps: F03, F05, F10, F11</span>
               </div>
               <ul class="checklist">
-                <li class="check-item" data-status="todo">
-                  <span class="box box-todo"></span>
+                <li class="check-item" data-status="done">
+                  <span class="box box-done">&#10003;</span>
                   <div class="item-body">
                     <span class="item-title">Catalog CRUD, Order fulfillment, Ritual Calendar &amp; Pandit assignment, media proof uploads, Coupons &amp; GST CSV export</span>
-                    <span class="item-note">Keeps <code>/cms</code> cleanly reserved per Day-1 Guardrail #4.</span>
+                    <span class="item-note">Live under <code>/admin</code> (leaving <code>/cms</code> reserved): role-scoped Ritual Calendar (<code>pandit</code>/<code>astrologer</code> see assigned bookings only), R2 deliverables, Samagri/Prasadam dispatch, Catalog + Astrology Report approval guard, Coupons, Support triage &amp; CA-ready monthly GSTR-1 CSV export.</span>
                   </div>
                 </li>
               </ul>
@@ -1620,6 +1620,11 @@
               <td>2026-12-30</td>
               <td><strong>Phase 3 (F10–F11)</strong></td>
               <td>Built &amp; pushed 7 new <code>commerce</code> tables (<code>muhurat_slot</code>, <code>sankalp_profile</code>, <code>ritual_booking</code>, <code>digital_entitlement</code>, <code>billing_profile</code>, <code>invoice_counter</code>, <code>invoice</code>), seeded 180 rolling Muhurat slots, Mahalakshmi Diwali Special Puja (SKU <code>DIWALI-DHANVARSH-2026</code>), and 2 approved + 1 draft-gated commercial Astrology Reports. Shipped protected Mahalakshmi Sankalp rules, atomic Muhurat reservation, private R2 Vastu floorplan uploads, Prokerala D1/D9/D10 PDF reports + strict entitlement gate, B2B/B2C GST &amp; USD Export <code>@react-pdf/renderer</code> invoicing, interactive <code>/astrology</code> preview studio, and post-payment orchestration. Verified <code>81/81</code> Vitest tests &amp; production build. <strong>Phase 3 (F10–F11) 100% complete!</strong></td>
+            </tr>
+            <tr>
+              <td>2026-12-30</td>
+              <td><strong>Phase 4 (F12–F13)</strong></td>
+              <td>Built &amp; pushed 11 new <code>commerce</code> tables (<code>user_address</code>, <code>spiritual_profile</code>, <code>astrological_profile</code>, <code>family_member</code>, <code>life_event_reminder</code>, <code>user_consent</code>, <code>notification_preference</code>, <code>support_ticket</code>, <code>order_fulfillment</code>, <code>ritual_deliverable</code>, <code>admin_audit_log</code>) plus MSG91 SMS adapter stub. Shipped full 15-route <strong>My Vidhividhan</strong> customer portal (3-group desktop sidebar + 5-tab mobile bar, Overview KPIs, consent-gated Spiritual/Astrological/Family profiles, Life Events, Address/B2B GST Book, Privacy &amp; Consent export/deletion gate, Support/Yatra tickets) and role-scoped <strong>Admin &amp; Pandit Operations</strong> center (Catalog CRUD + Report Approval Guard, Coupons, Samagri/Prasadam Dispatch, GSTR-1 Monthly CSV Export, Ritual Calendar + R2 Deliverables, Support Queue). <strong>Phase 4 (F12–F13) 100% complete!</strong></td>
             </tr>
           </tbody>
         </table>

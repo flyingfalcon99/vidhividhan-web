@@ -4,6 +4,9 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { BookingIntakeWizard } from "@/components/booking/booking-intake-wizard";
 import { Badge } from "@/components/ui/badge";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/db";
+import { sankalpProfile } from "@/db/schema/booking";
 import { getServerSession } from "@/modules/auth/rbac";
 import { getBookingByIdOrCode } from "@/modules/booking/booking.service";
 import { listAvailableSlots } from "@/modules/booking/muhurat.service";
@@ -46,7 +49,22 @@ export default async function BookingIntakePage({ params }: PageProps) {
     notFound();
   }
 
-  const initialSlots = await listAvailableSlots({ archetype: booking.archetype });
+  const [initialSlots, savedProfilesRows] = await Promise.all([
+    listAvailableSlots({ archetype: booking.archetype }),
+    session
+      ? getDb().select().from(sankalpProfile).where(eq(sankalpProfile.userId, session.user.id))
+      : Promise.resolve([]),
+  ]);
+
+  const savedProfiles = savedProfilesRows.map((p) => ({
+    id: p.id,
+    label: p.label,
+    devoteeName: p.devoteeName,
+    gotra: p.gotra,
+    nakshatra: p.nakshatra,
+    rashi: p.rashi,
+    familyMembers: p.familyMembers,
+  }));
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
@@ -69,7 +87,11 @@ export default async function BookingIntakePage({ params }: PageProps) {
         </p>
       </div>
 
-      <BookingIntakeWizard booking={booking} initialSlots={initialSlots} />
+      <BookingIntakeWizard
+        booking={booking}
+        initialSlots={initialSlots}
+        savedProfiles={savedProfiles}
+      />
     </div>
   );
 }

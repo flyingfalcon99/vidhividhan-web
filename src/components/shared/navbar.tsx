@@ -8,8 +8,9 @@ import { CurrencySwitcher } from "@/components/shared/currency-switcher";
 import { getServerSession } from "@/modules/auth/rbac";
 
 const NAV_LINKS = [
-  { href: "/pujas", label: "Online Poojas" },
-  { href: "/consultations", label: "Astrology & Vastu" },
+  { href: "/pujas", label: "Pooja Services" },
+  { href: "/astrology", label: "Astrology" },
+  { href: "/consultations", label: "Consultations" },
   { href: "/shop", label: "Samagri Shop" },
 ] as const;
 
@@ -55,9 +56,7 @@ export async function Navbar() {
           {session ? (
             <Link href="/account" className={buttonVariants({ variant: "outline", size: "sm" })}>
               <User className="h-4 w-4" />
-              <span className="hidden sm:inline">
-                {session.user.name?.split(" ")[0] || "Account"}
-              </span>
+              <span className="hidden sm:inline">My Vidhividhan</span>
             </Link>
           ) : (
             <Link href="/login" className={buttonVariants({ variant: "primary", size: "sm" })}>

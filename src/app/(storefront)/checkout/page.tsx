@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { getEnv, isRazorpayConfigured } from "@/lib/env";
+import { listBillingProfiles } from "@/modules/account/address-billing.service";
 import { getServerSession } from "@/modules/auth/rbac";
 
 export const dynamic = "force-dynamic";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 export default async function CheckoutPage() {
   const session = await getServerSession();
   const env = getEnv();
+  const savedBillingProfiles = session ? await listBillingProfiles(session.user.id) : [];
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
@@ -26,6 +28,7 @@ export default async function CheckoutPage() {
         initialEmail={session?.user.email ?? ""}
         sellerStateCode={env.SELLER_STATE_CODE}
         isRazorpayLive={isRazorpayConfigured()}
+        savedBillingProfiles={savedBillingProfiles}
       />
     </div>
   );

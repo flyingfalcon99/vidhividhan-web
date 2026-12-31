@@ -19,11 +19,14 @@ import { formatCurrencyMinorUnits } from "@/modules/catalog/catalog.types";
 import { INDIAN_STATES } from "@/modules/checkout/checkout.types";
 import { calculateOrderTaxAndTotals, calculateShippingMinor } from "@/modules/checkout/tax.service";
 
+import type { BillingProfileDto } from "@/modules/invoicing/invoicing.types";
+
 interface CheckoutFormProps {
   initialName: string;
   initialEmail: string;
   sellerStateCode: string;
   isRazorpayLive: boolean;
+  savedBillingProfiles?: BillingProfileDto[];
 }
 
 declare global {
@@ -50,6 +53,7 @@ export function CheckoutForm({
   initialEmail,
   sellerStateCode,
   isRazorpayLive,
+  savedBillingProfiles = [],
 }: CheckoutFormProps) {
   const router = useRouter();
   const { cart, loading, refreshCart } = useCart();
@@ -449,7 +453,11 @@ export function CheckoutForm({
         ) : null}
 
         {cart.currency === "INR" ? (
-          <BillingProfileSelector value={b2bBilling} onChange={setB2bBilling} />
+          <BillingProfileSelector
+            value={b2bBilling}
+            onChange={setB2bBilling}
+            savedProfiles={savedBillingProfiles}
+          />
         ) : null}
 
         {hasPujaItems ? (
